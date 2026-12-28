@@ -36,7 +36,9 @@ Before selling this as a hosted product, add or configure:
 - Strong Postgres and MinIO credentials.
 - HTTPS/TLS at the edge.
 - Restricted CORS origins.
-- Rate limiting for upload, search, and chat.
+- Rate limiting is built in per tenant for upload, search, and chat
+  (`RATE_LIMIT_*` settings; per API process, so move counters to Redis when
+  running several API instances).
 - Request IDs, W3C trace context propagation, and structured logs.
 - Protected `/metrics` access for production observability endpoints.
 - Backup and restore for Postgres and object storage.

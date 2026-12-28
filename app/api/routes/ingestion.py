@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import TenantContext, get_tenant_context, require_write_context
+from app.api.dependencies.rate_limit import rate_limit
 from app.api.schemas.ingestion import (
     UploadJobListResponse,
     UploadJobResponse,
@@ -112,7 +113,12 @@ def invalid_action_response(detail: str) -> HTTPException:
     )
 
 
-@router.post("/upload", response_model=UploadResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/upload",
+    response_model=UploadResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(rate_limit("upload", "RATE_LIMIT_UPLOAD_PER_WINDOW"))],
+)
 async def upload_document(
     file: UploadFile = File(...),
     session: AsyncSession = Depends(get_db_session),

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import TenantContext, get_tenant_context
+from app.api.dependencies.rate_limit import rate_limit
 from app.api.schemas.search import SearchRequest, SearchResponse
 from app.core.config import settings
 from app.db.session import get_db_session
@@ -14,7 +15,12 @@ logger = logging.getLogger("rag_resover")
 router = APIRouter(tags=["Retrieval"])
 
 
-@router.post("/search", response_model=SearchResponse, response_model_exclude_none=True)
+@router.post(
+    "/search",
+    response_model=SearchResponse,
+    response_model_exclude_none=True,
+    dependencies=[Depends(rate_limit("search", "RATE_LIMIT_SEARCH_PER_WINDOW"))],
+)
 async def search_documents(
     request: SearchRequest,
     session: AsyncSession = Depends(get_db_session),

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import TenantContext, get_tenant_context
+from app.api.dependencies.rate_limit import rate_limit
 from app.api.schemas.chat import ChatRequest, ChatResponse
 from app.core.config import settings
 from app.db.session import get_db_session
@@ -30,7 +31,12 @@ def build_source_payload(results: list[SearchResult]) -> list[dict]:
     ]
 
 
-@router.post("/chat", response_model=ChatResponse, response_model_exclude_none=True)
+@router.post(
+    "/chat",
+    response_model=ChatResponse,
+    response_model_exclude_none=True,
+    dependencies=[Depends(rate_limit("chat", "RATE_LIMIT_CHAT_PER_WINDOW"))],
+)
 async def chat(
     request: ChatRequest,
     session: AsyncSession = Depends(get_db_session),

@@ -61,6 +61,10 @@ class Settings(BaseSettings):
     RETRIEVAL_FETCH_MULTIPLIER: int = 4
     RERANKER_PROVIDER: Literal["none", "cohere"] = "none"
     MAX_UPLOAD_BYTES: int = 10 * 1024 * 1024
+    RATE_LIMIT_WINDOW_SECONDS: int = 60
+    RATE_LIMIT_UPLOAD_PER_WINDOW: int = 20
+    RATE_LIMIT_SEARCH_PER_WINDOW: int = 60
+    RATE_LIMIT_CHAT_PER_WINDOW: int = 30
     ALLOWED_UPLOAD_CONTENT_TYPES: str = (
         "text/plain,text/markdown,text/html,application/xhtml+xml,application/json,application/pdf,"
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -105,6 +109,15 @@ class Settings(BaseSettings):
             raise ValueError("RETRIEVAL_FETCH_MULTIPLIER must be greater than 0")
         if self.MAX_UPLOAD_BYTES <= 0:
             raise ValueError("MAX_UPLOAD_BYTES must be greater than 0")
+        if self.RATE_LIMIT_WINDOW_SECONDS <= 0:
+            raise ValueError("RATE_LIMIT_WINDOW_SECONDS must be greater than 0")
+        for name in (
+            "RATE_LIMIT_UPLOAD_PER_WINDOW",
+            "RATE_LIMIT_SEARCH_PER_WINDOW",
+            "RATE_LIMIT_CHAT_PER_WINDOW",
+        ):
+            if getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be greater than 0")
         if self.EMBEDDING_DIMENSIONS <= 0:
             raise ValueError("EMBEDDING_DIMENSIONS must be greater than 0")
         if self.CHAT_MAX_CONTEXT_CHARS <= 0:
