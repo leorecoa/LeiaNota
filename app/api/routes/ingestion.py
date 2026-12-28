@@ -19,6 +19,10 @@ from app.repositories.ingestion_jobs import IngestionJobRecord, IngestionJobRepo
 from app.services.ingestion_queue import get_ingestion_queue
 from app.services.audit import record_audit_event
 from app.services.storage import storage_service
+from app.services.upload_validation import (
+    UploadContentMismatchError,
+    validate_upload_content,
+)
 
 logger = logging.getLogger("rag_resover")
 router = APIRouter(tags=["Ingestion"])
@@ -129,6 +133,13 @@ async def upload_document(
 
     try:
         file_bytes = await read_upload_bytes(file)
+        try:
+            validate_upload_content(file_bytes, content_type)
+        except UploadContentMismatchError:
+            raise HTTPException(
+                status_code=415,
+                detail="Conteudo do arquivo nao corresponde ao tipo declarado.",
+            ) from None
         raw_storage_path = await storage_service.upload_file(
             file_name,
             file_bytes,
