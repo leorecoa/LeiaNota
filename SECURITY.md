@@ -15,7 +15,9 @@ If a key is exposed, rotate it immediately in the provider dashboard.
 
 ## Local Development
 
-Default credentials in `docker-compose.yml` are for local development only.
+Compose binds Postgres, Redis, and MinIO to `127.0.0.1`, Redis requires a
+password, and credentials come from environment variables. The defaults in
+`.env.example` are for local development only.
 
 Before production:
 

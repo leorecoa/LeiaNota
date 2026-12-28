@@ -15,6 +15,10 @@ docker compose up --build
 
 The compose stack runs `alembic upgrade head` before the backend starts. It also
 starts a separate ingestion worker with `INGESTION_QUEUE_PROVIDER=redis`.
+Postgres, Redis, and MinIO ports bind to `127.0.0.1` only, Redis requires a
+password, and service credentials come from `POSTGRES_PASSWORD`,
+`REDIS_PASSWORD`, and `MINIO_ROOT_PASSWORD` (local-development defaults in
+`.env.example`; set strong values anywhere else).
 
 Then start the static frontend:
 
