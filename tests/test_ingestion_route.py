@@ -174,15 +174,23 @@ def test_upload_accepts_pdf_and_docx_content_types(
 
     pdf_response = client_with_fake_db.post(
         "/upload",
-        files={"file": ("manual.pdf", b"fake pdf payload", "application/pdf")},
+        files={"file": ("manual.pdf", b"%PDF-1.7 payload", "application/pdf")},
         headers={"X-User-Roles": "member"},
     )
+    import io
+    import zipfile
+
+    docx_buffer = io.BytesIO()
+    with zipfile.ZipFile(docx_buffer, "w") as package:
+        package.writestr("[Content_Types].xml", "<Types/>")
+        package.writestr("word/document.xml", "<w:document/>")
+
     docx_response = client_with_fake_db.post(
         "/upload",
         files={
             "file": (
                 "manual.docx",
-                b"fake docx payload",
+                docx_buffer.getvalue(),
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             )
         },
