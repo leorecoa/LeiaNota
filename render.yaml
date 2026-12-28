@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: leianota
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /health
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.core.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: ALLOW_ANONYMOUS_ACCESS
+        value: "false"
+      - key: INGESTION_QUEUE_PROVIDER
+        value: inline
+      - key: STORAGE_REQUIRED
+        value: "true"
+      - key: STORAGE_SECURE
+        value: "true"
+      - key: STORAGE_BUCKET_NAME
+        value: documents
+      - key: LLM_PROVIDER
+        value: cloudflare
+      - key: EMBEDDING_PROVIDER
+        value: cloudflare
+      - key: LLM_MODEL
+        value: "@cf/meta/llama-3.1-8b-instruct-fast"
+      - key: EMBEDDING_MODEL
+        value: "@cf/baai/bge-m3"
+      - key: EMBEDDING_DIMENSIONS
+        value: "1024"
+      - key: EMBEDDINGS_REQUIRED
+        value: "true"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ALLOW_ORIGINS
+        sync: false
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_ACCESS_KEY
+        sync: false
+      - key: STORAGE_SECRET_KEY
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false

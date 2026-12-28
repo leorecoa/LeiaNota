@@ -1,0 +1,34 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_dockerfile_builds_frontend_and_respects_provider_port():
+    text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "FROM node:22-alpine AS frontend" in text
+    assert 'ENV VITE_API_BASE_URL=""' in text
+    assert "COPY --from=frontend /frontend/dist ./frontend/dist" in text
+    assert "${PORT:-8000}" in text
+
+
+def test_render_blueprint_is_free_single_service_without_secrets():
+    text = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    assert "plan: free" in text
+    assert "healthCheckPath: /health" in text
+    assert "alembic upgrade head" in text
+    assert "INGESTION_QUEUE_PROVIDER" in text
+    assert "value: inline" in text
+    assert "generateValue: true" in text
+    for key in (
+        "DATABASE_URL",
+        "STORAGE_SECRET_KEY",
+        "CLOUDFLARE_API_TOKEN",
+    ):
+        block = text.split(f"key: {key}", 1)[1].split("key:", 1)[0]
+        assert "sync: false" in block
+        assert "value:" not in block
+
+
+def test_frontend_defaults_to_same_origin():
+    text = (ROOT / "frontend/src/lib/api.ts").read_text(encoding="utf-8")
+    assert 'import.meta.env.VITE_API_BASE_URL ?? ""' in text

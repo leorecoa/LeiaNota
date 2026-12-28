@@ -43,8 +43,10 @@ class Settings(BaseSettings):
     STORAGE_MAX_RETRIES: int = 0
 
     OPENAI_API_KEY: SecretStr = SecretStr("")
-    LLM_PROVIDER: Literal["openai", "ollama"] = "openai"
-    EMBEDDING_PROVIDER: Literal["openai", "ollama"] = "openai"
+    LLM_PROVIDER: Literal["openai", "ollama", "cloudflare"] = "openai"
+    EMBEDDING_PROVIDER: Literal["openai", "ollama", "cloudflare"] = "openai"
+    CLOUDFLARE_ACCOUNT_ID: str = ""
+    CLOUDFLARE_API_TOKEN: SecretStr = SecretStr("")
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     LLM_MODEL: str = "gpt-4o"
     CHAT_MAX_CONTEXT_CHARS: int = 6000
@@ -187,6 +189,20 @@ class Settings(BaseSettings):
             for content_type in self.ALLOWED_UPLOAD_CONTENT_TYPES.split(",")
             if content_type.strip()
         }
+
+    @property
+    def has_cloudflare_ai(self) -> bool:
+        return bool(
+            self.CLOUDFLARE_ACCOUNT_ID.strip()
+            and self.CLOUDFLARE_API_TOKEN.get_secret_value().strip()
+        )
+
+    @property
+    def cloudflare_ai_base_url(self) -> str:
+        return (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{self.CLOUDFLARE_ACCOUNT_ID.strip()}/ai/v1"
+        )
 
     @property
     def has_openai_api_key(self) -> bool:

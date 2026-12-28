@@ -15,6 +15,14 @@ class EmbeddingService:
             if settings.has_openai_api_key
             else None
         )
+        self.cloudflare_client = (
+            AsyncOpenAI(
+                api_key=settings.CLOUDFLARE_API_TOKEN.get_secret_value(),
+                base_url=settings.cloudflare_ai_base_url,
+            )
+            if settings.has_cloudflare_ai
+            else None
+        )
 
     @property
     def is_enabled(self) -> bool:
@@ -24,6 +32,8 @@ class EmbeddingService:
             return self.openai_client is not None
         if settings.EMBEDDING_PROVIDER == "ollama":
             return True
+        if settings.EMBEDDING_PROVIDER == "cloudflare":
+            return self.cloudflare_client is not None
         return False
 
     async def embed_texts(self, texts: list[str]) -> list[list[float] | None]:
@@ -39,6 +49,8 @@ class EmbeddingService:
             return await self._embed_texts_openai(texts)
         if settings.EMBEDDING_PROVIDER == "ollama":
             return await self._embed_texts_ollama(texts)
+        if settings.EMBEDDING_PROVIDER == "cloudflare":
+            return await self._embed_texts_cloudflare(texts)
 
         raise RuntimeError(f"Unsupported embedding provider: {settings.EMBEDDING_PROVIDER}")
 
@@ -59,6 +71,18 @@ class EmbeddingService:
             model=settings.EMBEDDING_MODEL,
             input=texts,
             dimensions=settings.EMBEDDING_DIMENSIONS,
+        )
+        return [item.embedding for item in response.data]
+
+    async def _embed_texts_cloudflare(self, texts: list[str]) -> list[list[float]]:
+        if self.cloudflare_client is None:
+            raise RuntimeError(
+                "Cloudflare embeddings require CLOUDFLARE_ACCOUNT_ID and "
+                "CLOUDFLARE_API_TOKEN to be configured."
+            )
+        response = await self.cloudflare_client.embeddings.create(
+            model=settings.EMBEDDING_MODEL,
+            input=texts,
         )
         return [item.embedding for item in response.data]
 
@@ -83,6 +107,18 @@ class EmbeddingService:
         if not isinstance(embeddings, list):
             raise RuntimeError("Ollama embedding response did not include embeddings.")
         return embeddings
+
+    async def _embed_texts_cloudflare(self, texts: list[str]) -> list[list[float]]:
+        if self.cloudflare_client is None:
+            raise RuntimeError(
+                "Cloudflare embeddings require CLOUDFLARE_ACCOUNT_ID and "
+                "CLOUDFLARE_API_TOKEN to be configured."
+            )
+        response = await self.cloudflare_client.embeddings.create(
+            model=settings.EMBEDDING_MODEL,
+            input=texts,
+        )
+        return [item.embedding for item in response.data]
 
     async def _embed_texts_ollama_legacy(
         self,
