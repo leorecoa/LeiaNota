@@ -195,9 +195,9 @@ LeiaNota supports real JWT auth for B2B tenants plus a compatibility MVP token p
   API keys, and MVP role management for `owner`/`admin`.
 - `X-API-Key`: resolves a tenant-scoped API key, validates the hash, and applies
   the stored role to RBAC checks.
-- `ALLOW_ANONYMOUS_ACCESS=true`: missing tenant header falls back to `DEFAULT_TENANT_ID`.
-- `ALLOW_ANONYMOUS_ACCESS=false`: missing tenant header returns `401`.
-- `APP_ENV=production` refuses to start unless anonymous access is disabled.
+- `ALLOW_ANONYMOUS_ACCESS=false` (default): a credential (JWT, tenant API key, or legacy token) is required; the tenant header alone returns `401`.
+- `ALLOW_ANONYMOUS_ACCESS=true`: development-only fallback to `DEFAULT_TENANT_ID` when the tenant header is missing.
+- Any `APP_ENV` other than `development` refuses to start with anonymous access enabled.
 - `API_AUTH_TOKEN`: optional shared compatibility token. When configured, requests may send `Authorization: Bearer <token>` or `X-API-Key: <token>`.
 - `X-User-ID`: optional actor identifier for audit and role-aware checks.
 - `X-User-Roles`: optional comma-separated actor roles, used by admin-gated operational endpoints.

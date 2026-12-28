@@ -57,3 +57,12 @@ def test_production_disables_anonymous_access():
             ALLOW_ANONYMOUS_ACCESS=True,
             JWT_SECRET_KEY="production-secret",
         )
+
+
+def test_anonymous_access_is_disabled_by_default():
+    assert Settings().ALLOW_ANONYMOUS_ACCESS is False
+
+
+def test_anonymous_access_is_rejected_outside_development():
+    with pytest.raises(ValidationError, match="ALLOW_ANONYMOUS_ACCESS"):
+        Settings(APP_ENV="staging", ALLOW_ANONYMOUS_ACCESS=True)

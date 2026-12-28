@@ -46,7 +46,7 @@ def test_get_tenant_context_uses_explicit_tenant(monkeypatch):
     context = anyio.run(call_dependency)
 
     assert context.tenant_id == "tenant-a"
-    assert context.is_anonymous is False
+    assert context.is_anonymous is True
     assert context.user_id == "user-1"
     assert context.roles == frozenset({"admin", "viewer"})
 
@@ -356,3 +356,24 @@ class _Secret:
 class _FakeSession:
     async def execute(self, *args, **kwargs):
         return None
+
+
+def test_tenant_header_alone_does_not_grant_access_when_anonymous_disabled(monkeypatch):
+    monkeypatch.setattr(auth_module.settings, "ALLOW_ANONYMOUS_ACCESS", False)
+    monkeypatch.setattr(auth_module.settings, "API_AUTH_TOKEN", _Secret(""))
+
+    async def call_dependency():
+        return await get_tenant_context(
+            x_tenant_id="tenant-a",
+            x_api_key=None,
+            x_user_id=None,
+            x_user_roles=None,
+            authorization=None,
+        )
+
+    import anyio
+
+    with pytest.raises(HTTPException) as exc:
+        anyio.run(call_dependency)
+
+    assert exc.value.status_code == 401

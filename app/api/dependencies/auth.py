@@ -133,24 +133,21 @@ async def get_tenant_context(
             )
         legacy_authenticated = True
 
-    if settings.is_production and not legacy_authenticated:
+    anonymous_allowed = (
+        settings.ALLOW_ANONYMOUS_ACCESS and settings.APP_ENV == "development"
+    )
+    if not legacy_authenticated and not anonymous_allowed:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="JWT ou API key tenant-scoped obrigatorio em producao.",
+            detail="JWT ou API key tenant-scoped obrigatorio.",
         )
 
     if x_tenant_id and x_tenant_id.strip():
         return TenantContext(
             tenant_id=validate_tenant_id(x_tenant_id),
-            is_anonymous=False,
+            is_anonymous=not legacy_authenticated,
             user_id=user_id,
             roles=roles,
-        )
-
-    if not settings.ALLOW_ANONYMOUS_ACCESS:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="X-Tenant-ID obrigatorio quando acesso anonimo esta desabilitado.",
         )
 
     return TenantContext(
