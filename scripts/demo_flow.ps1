@@ -247,13 +247,13 @@ out = pathlib.Path(os.environ["DEMO_OUTPUT_DIR"])
 out.mkdir(parents=True, exist_ok=True)
 
 pdf_text = (
-    "RagResover demo tenant alpha validates PDF upload source metadata "
+    "LeiaNota demo tenant alpha validates PDF upload source metadata "
     "retrieval diagnostics and tenant isolation. Retention window is 180 days."
 )
 (out / "ragresover-demo.pdf").write_bytes(make_minimal_pdf(pdf_text))
 
 doc = Document()
-doc.add_heading("RagResover Demo Playbook", level=1)
+doc.add_heading("LeiaNota Demo Playbook", level=1)
 doc.add_paragraph(
     "The DOCX sample proves section metadata extraction for tenant alpha. "
     "The escalation channel is support operations and the owner is Alice."
@@ -267,7 +267,7 @@ doc.save(out / "ragresover-demo.docx")
 (out / "ragresover-demo.html").write_text(
     """<!doctype html>
 <html>
-  <head><title>RagResover HTML Demo</title></head>
+  <head><title>LeiaNota HTML Demo</title></head>
   <body>
     <h1>HTML Knowledge Base</h1>
     <p>The HTML sample validates title and section metadata extraction.</p>

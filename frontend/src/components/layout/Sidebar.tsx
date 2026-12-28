@@ -74,7 +74,7 @@ export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
           </div>
           <div>
             <p className="text-sm font-black uppercase tracking-[0.18em] text-cyan-100">
-              RagResover
+              LeiaNota
             </p>
             <p className="mt-0.5 text-xs text-slate-500">Document intelligence</p>
           </div>

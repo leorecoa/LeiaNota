@@ -1,6 +1,6 @@
 # Local Demo Flow
 
-This guide runs a complete RagResover demo without exposing `OPENAI_API_KEY`.
+This guide runs a complete LeiaNota demo without exposing `OPENAI_API_KEY`.
 It uses the local-first Ollama configuration from `.env.example`, generates
 sample PDF/DOCX/HTML files locally, indexes them, runs search/chat, shows retrieval
 diagnostics, and validates tenant isolation.

@@ -1,6 +1,6 @@
 
 
-# RagResover
+# LeiaNota
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
@@ -19,7 +19,7 @@
 ![Status](https://img.shields.io/badge/Status-Production--Oriented%20MVP-success?style=flat-square)
 
 
-RagResover is a local-first Retrieval-Augmented Generation platform for indexing private documents and asking questions over them with cited sources.
+LeiaNota is a local-first Retrieval-Augmented Generation platform for indexing private documents and asking questions over them with cited sources.
 
 It combines FastAPI, PostgreSQL/pgvector, MinIO, Ollama/OpenAI providers, and a React/Vite web UI for upload, semantic search, and chat.
 

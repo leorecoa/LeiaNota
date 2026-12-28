@@ -13,7 +13,7 @@ def create_app() -> FastAPI:
     configure_logging()
 
     app = FastAPI(
-        title="RagResover API",
+        title="LeiaNota API",
         description="Backend modular para upload, busca semantica e chat RAG com fontes.",
         version=APP_VERSION,
         lifespan=lifespan,

@@ -1,6 +1,6 @@
 # Commercial Readiness
 
-RagResover is currently a strong technical MVP. It is suitable for local demos,
+LeiaNota is currently a strong technical MVP. It is suitable for local demos,
 technical validation, and controlled pilots, but it should not be sold as a
 fully managed enterprise product without the production hardening below.
 
@@ -70,7 +70,7 @@ fully managed enterprise product without the production hardening below.
 Short description:
 
 ```text
-RagResover is a private document intelligence API that lets teams upload internal files and ask questions with cited answers.
+LeiaNota is a private document intelligence API that lets teams upload internal files and ask questions with cited answers.
 ```
 
 Demo promise:

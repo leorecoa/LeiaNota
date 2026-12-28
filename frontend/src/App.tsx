@@ -373,7 +373,7 @@ export default function App() {
       <main className="grid min-h-screen place-items-center px-4 text-center">
         <div>
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-cyan-100">
-            RagResover
+            LeiaNota
           </p>
           <p className="mt-3 text-sm text-slate-400">Validando sessao...</p>
         </div>

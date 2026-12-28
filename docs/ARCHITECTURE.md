@@ -1,6 +1,6 @@
 # Architecture
 
-RagResover is organized as a modular FastAPI backend with a React/Vite frontend.
+LeiaNota is organized as a modular FastAPI backend with a React/Vite frontend.
 
 ## Runtime Components
 
@@ -184,7 +184,7 @@ The worker marks stale `processing` jobs as `failed` so stuck work is visible. M
 
 ## Authentication
 
-RagResover supports real JWT auth for B2B tenants plus a compatibility MVP token path:
+LeiaNota supports real JWT auth for B2B tenants plus a compatibility MVP token path:
 
 - `POST /auth/register`: creates a user, organization, owner membership, and JWT.
 - `POST /auth/login`: validates email/password and returns a JWT.
@@ -204,7 +204,7 @@ RagResover supports real JWT auth for B2B tenants plus a compatibility MVP token
 
 ## Provider Strategy
 
-RagResover supports:
+LeiaNota supports:
 
 - `openai` for hosted embeddings and chat.
 - `ollama` for local embeddings and chat.
@@ -218,7 +218,7 @@ EMBEDDING_PROVIDER=ollama
 
 ## Retrieval Controls
 
-RagResover supports:
+LeiaNota supports:
 
 - optional `score_threshold` per search/chat request
 - optional `RETRIEVAL_SCORE_THRESHOLD` default from `.env`

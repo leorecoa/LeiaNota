@@ -1,6 +1,6 @@
 # Database Migrations
 
-RagResover uses Alembic for versioned database schema changes.
+LeiaNota uses Alembic for versioned database schema changes.
 
 ## Local Commands
 

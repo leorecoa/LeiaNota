@@ -1,4 +1,4 @@
-# TODO - RagResover MVP RAG
+# TODO - LeiaNota MVP RAG
 
 ## Concluido
 
