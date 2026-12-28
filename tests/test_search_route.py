@@ -163,5 +163,5 @@ def test_search_rejects_anonymous_access_when_disabled(
         response = client_with_fake_db.post("/search", json={"query": "manual"})
 
     assert response.status_code == 401
-    assert "X-Tenant-ID obrigatorio" in response.json()["detail"]
+    assert "JWT ou API key" in response.json()["detail"]
     retrieval_service.retrieve.assert_not_awaited()

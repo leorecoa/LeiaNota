@@ -22,6 +22,15 @@ async def override_db_session():
     yield object()
 
 
+@pytest.fixture(autouse=True)
+def anonymous_access_for_tests(monkeypatch):
+    # Route tests exercise tenant isolation through the header in explicit
+    # development mode; production defaults keep anonymous access disabled.
+    monkeypatch.setattr(
+        "app.api.dependencies.auth.settings.ALLOW_ANONYMOUS_ACCESS", True
+    )
+
+
 @pytest.fixture
 def app(monkeypatch):
     storage_service = AsyncMock()
