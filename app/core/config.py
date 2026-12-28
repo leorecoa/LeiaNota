@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     DEFAULT_TENANT_ID: str = "anonymous"
     API_AUTH_TOKEN: SecretStr = SecretStr("")
     ADMIN_ROLE_NAME: str = "admin"
-    METRICS_REQUIRE_ADMIN: bool = False
+    METRICS_REQUIRE_ADMIN: bool = True
     JWT_SECRET_KEY: SecretStr = SecretStr("dev-only-change-me")
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     PASSWORD_HASH_ITERATIONS: int = 210_000

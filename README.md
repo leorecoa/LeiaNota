@@ -172,7 +172,7 @@ Mutable upload/document actions write best-effort audit events with tenant, opti
 
 Every response includes `X-Request-ID` and `traceparent`. Send your own `X-Request-ID` or W3C `traceparent` to correlate client logs with backend request duration logs and downstream traces.
 
-`GET /metrics` exposes process-local Prometheus-style counters for HTTP requests and duration sums. Set `METRICS_REQUIRE_ADMIN=true` and use either a JWT membership with the configured admin role or the legacy shared token plus `X-User-Roles: admin`.
+`GET /metrics` exposes process-local Prometheus-style counters for HTTP requests and duration sums. Admin access is required by default (`METRICS_REQUIRE_ADMIN=true`); use either a JWT membership with the configured admin role or the legacy shared token plus `X-User-Roles: admin`.
 
 ## Frontend
 
