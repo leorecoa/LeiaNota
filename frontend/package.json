@@ -1,7 +1,7 @@
 {
   "name": "ragresover-frontend",
   "version": "1.0.0",
-  "description": "Premium React dashboard frontend for RagResover.",
+  "description": "Premium React dashboard frontend for LeiaNota.",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",

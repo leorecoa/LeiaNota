@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement for RagResover
+about: Suggest an improvement for LeiaNota
 title: "[Feature] "
 labels: enhancement
 assignees: ""

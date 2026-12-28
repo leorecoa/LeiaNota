@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem in RagResover
+about: Report a reproducible problem in LeiaNota
 title: "[Bug] "
 labels: bug
 assignees: ""

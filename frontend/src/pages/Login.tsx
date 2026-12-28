@@ -66,7 +66,7 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
           </div>
           <div>
             <p className="text-sm font-black uppercase tracking-[0.18em] text-cyan-100">
-              RagResover
+              LeiaNota
             </p>
             <h1 className="mt-1 text-xl font-black text-white">
               {isRegister ? "Criar organizacao" : "Entrar"}

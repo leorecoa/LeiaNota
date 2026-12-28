@@ -11,7 +11,7 @@ logger = logging.getLogger("rag_resover")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Iniciando RagResover em modo: %s", settings.APP_ENV)
+    logger.info("Iniciando LeiaNota em modo: %s", settings.APP_ENV)
     logger.info("Modelo LLM configurado: %s", settings.LLM_MODEL)
 
     logger.info("Verificando conexao com Storage (MinIO)...")
@@ -27,4 +27,4 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    logger.info("Encerrando RagResover...")
+    logger.info("Encerrando LeiaNota...")
