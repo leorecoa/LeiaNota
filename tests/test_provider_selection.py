@@ -99,3 +99,18 @@ def test_chat_service_dispatches_to_configured_provider_without_network(monkeypa
     result = anyio.run(call_service)
 
     assert result.answer == "Resposta fake [1]."
+
+
+def test_cloudflare_provider_requires_account_and_token(monkeypatch):
+    monkeypatch.setattr(chat_module.settings, "LLM_PROVIDER", "cloudflare")
+    monkeypatch.setattr(embeddings_module.settings, "EMBEDDING_PROVIDER", "cloudflare")
+    chat = ChatService()
+    embeddings = EmbeddingService()
+    chat.cloudflare_client = None
+    embeddings.cloudflare_client = None
+    assert chat.is_enabled is False
+    assert embeddings.is_enabled is False
+    chat.cloudflare_client = object()
+    embeddings.cloudflare_client = object()
+    assert chat.is_enabled is True
+    assert embeddings.is_enabled is True

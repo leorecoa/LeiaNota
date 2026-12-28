@@ -23,6 +23,14 @@ class ChatService:
             if settings.has_openai_api_key
             else None
         )
+        self.cloudflare_client = (
+            AsyncOpenAI(
+                api_key=settings.CLOUDFLARE_API_TOKEN.get_secret_value(),
+                base_url=settings.cloudflare_ai_base_url,
+            )
+            if settings.has_cloudflare_ai
+            else None
+        )
 
     @property
     def is_enabled(self) -> bool:
@@ -30,6 +38,8 @@ class ChatService:
             return self.openai_client is not None
         if settings.LLM_PROVIDER == "ollama":
             return True
+        if settings.LLM_PROVIDER == "cloudflare":
+            return self.cloudflare_client is not None
         return False
 
     def build_context(self, results: list[SearchResult]) -> str:
@@ -95,6 +105,8 @@ class ChatService:
             return await self._answer_with_openai(messages)
         if settings.LLM_PROVIDER == "ollama":
             return await self._answer_with_ollama(messages)
+        if settings.LLM_PROVIDER == "cloudflare":
+            return await self._answer_with_cloudflare(messages)
 
         raise RuntimeError(f"Unsupported LLM provider: {settings.LLM_PROVIDER}")
 
@@ -103,6 +115,20 @@ class ChatService:
             raise RuntimeError("OpenAI chat requires OPENAI_API_KEY to be configured.")
 
         response = await self.openai_client.chat.completions.create(
+            model=settings.LLM_MODEL,
+            temperature=settings.TEMPERATURE,
+            messages=messages,
+        )
+        message = response.choices[0].message.content or ""
+        return ChatAnswer(answer=message.strip())
+
+    async def _answer_with_cloudflare(self, messages: list[dict[str, str]]) -> ChatAnswer:
+        if self.cloudflare_client is None:
+            raise RuntimeError(
+                "Cloudflare chat requires CLOUDFLARE_ACCOUNT_ID and "
+                "CLOUDFLARE_API_TOKEN to be configured."
+            )
+        response = await self.cloudflare_client.chat.completions.create(
             model=settings.LLM_MODEL,
             temperature=settings.TEMPERATURE,
             messages=messages,
