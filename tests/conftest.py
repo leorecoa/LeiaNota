@@ -23,6 +23,15 @@ async def override_db_session():
 
 
 @pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    from app.api.dependencies.rate_limit import rate_limiter
+
+    rate_limiter.reset()
+    yield
+    rate_limiter.reset()
+
+
+@pytest.fixture(autouse=True)
 def anonymous_access_for_tests(monkeypatch):
     # Route tests exercise tenant isolation through the header in explicit
     # development mode; production defaults keep anonymous access disabled.

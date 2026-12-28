@@ -34,7 +34,7 @@
 
 - Add authentication and authorization.
 - Add audit logs.
-- Add rate limits.
+- Move rate-limit counters to Redis for multi-instance deployments.
 - Add deployment guide.
 - Add backup and restore guide.
 - Add pricing/package boundaries.
