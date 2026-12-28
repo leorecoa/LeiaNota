@@ -39,7 +39,7 @@ class IngestionService:
         content: str,
         metadata: Optional[Dict[str, Any]] = None,
     ) -> List[Document]:
-        logger.info("Iniciando chunking para %s", file_name)
+        logger.info("Iniciando chunking de documento")
 
         doc = Document(
             page_content=content,
@@ -48,7 +48,7 @@ class IngestionService:
 
         chunks = await to_thread.run_sync(self.text_splitter.split_documents, [doc])
 
-        logger.info("Documento %s dividido em %s chunks", file_name, len(chunks))
+        logger.info("Documento dividido em %s chunks", len(chunks))
 
         return chunks
 
@@ -57,11 +57,11 @@ class IngestionService:
         file_name: str,
         documents: List[Document],
     ) -> List[Document]:
-        logger.info("Iniciando chunking para %s", file_name)
+        logger.info("Iniciando chunking de documento")
 
         chunks = await to_thread.run_sync(self.text_splitter.split_documents, documents)
 
-        logger.info("Documento %s dividido em %s chunks", file_name, len(chunks))
+        logger.info("Documento dividido em %s chunks", len(chunks))
 
         return chunks
 
@@ -93,7 +93,7 @@ class IngestionService:
         except (DocumentParsingError, UnsupportedDocumentTypeError):
             raise
         except Exception:
-            logger.exception("Erro na pipeline de ingestao para %s", file_name)
+            logger.exception("Erro na pipeline de ingestao")
             raise
 
     async def ingest_stored_file(
@@ -120,7 +120,7 @@ class IngestionService:
         except (DocumentParsingError, UnsupportedDocumentTypeError):
             raise
         except Exception:
-            logger.exception("Erro na pipeline de ingestao para %s", file_name)
+            logger.exception("Erro na pipeline de ingestao")
             raise
 
     async def build_ingestion_result(

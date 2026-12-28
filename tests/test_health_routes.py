@@ -41,7 +41,8 @@ def test_traceparent_header_is_generated_when_missing(client):
     assert response.headers["traceparent"].count("-") == 3
 
 
-def test_metrics_endpoint_exposes_request_counters(client):
+def test_metrics_endpoint_exposes_request_counters(client, monkeypatch):
+    monkeypatch.setattr(metrics_module.settings, "METRICS_REQUIRE_ADMIN", False)
     client.get("/health")
 
     response = client.get("/metrics")
@@ -120,3 +121,10 @@ class _Secret:
 
     def get_secret_value(self):
         return self.value
+
+
+def test_metrics_require_admin_by_default(client):
+    assert client.get("/metrics").status_code == 403
+    # A self-declared admin role without a credential is not admin access.
+    response = client.get("/metrics", headers={"X-User-Roles": "admin"})
+    assert response.status_code == 403

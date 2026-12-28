@@ -129,7 +129,7 @@ async def upload_document(
     tenant: TenantContext = Depends(require_write_context),
 ):
     file_name, content_type = validate_upload(file)
-    logger.info("Recebendo arquivo: %s (%s)", file_name, content_type)
+    logger.info("Recebendo arquivo do tipo %s", content_type)
 
     try:
         file_bytes = await read_upload_bytes(file)
@@ -183,7 +183,7 @@ async def upload_document(
     except HTTPException:
         raise
     except Exception:
-        logger.exception("Erro ao processar upload %s", file_name)
+        logger.exception("Erro ao processar upload")
         raise HTTPException(
             status_code=500,
             detail="Erro interno ao processar o documento.",

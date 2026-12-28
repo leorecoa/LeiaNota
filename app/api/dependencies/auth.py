@@ -262,7 +262,7 @@ async def get_jwt_tenant_context(
 
 def ensure_admin_context(context: TenantContext) -> TenantContext:
     admin_role = settings.ADMIN_ROLE_NAME.strip().lower()
-    if admin_role not in context.roles:
+    if context.is_anonymous or admin_role not in context.roles:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Permissao administrativa obrigatoria.",
