@@ -12,6 +12,8 @@ Do not commit:
 - production credentials
 
 If a key is exposed, rotate it immediately in the provider dashboard.
+Dependabot opens weekly dependency update pull requests, and the test suite
+scans tracked files for high-confidence committed-secret patterns in CI.
 
 ## Local Development
 
