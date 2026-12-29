@@ -14,11 +14,11 @@ export function LoadingState({
   return (
     <div
       className={cn(
-        "flex min-h-32 items-center justify-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] text-sm font-bold text-slate-300",
+        "flex min-h-32 items-center justify-center gap-3 rounded-md border border-line bg-surface text-sm font-semibold text-secondary",
         className,
       )}
     >
-      <LoaderCircle className="h-5 w-5 animate-spin text-cyan-200" aria-hidden="true" />
+      <LoaderCircle className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
       {label}
     </div>
   );

@@ -257,7 +257,7 @@ export interface ActivityItem {
   id: string;
   label: string;
   detail: string;
-  tone: "cyan" | "emerald" | "violet";
+  category: "envio" | "documento" | "busca" | "pergunta";
 }
 
 export type PayableStatus = "pending_review" | "approved" | "rejected";

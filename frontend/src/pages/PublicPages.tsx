@@ -138,29 +138,29 @@ export function publicPageFromPath(pathname: string): PublicPageKey | null {
 export function PublicPage({ page }: { page: PublicPageKey }) {
   const content = PAGES[page];
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-10">
+    <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-10 text-ink">
       <a
         href="/"
-        className="text-sm font-black uppercase tracking-[0.18em] text-cyan-100"
+        className="inline-flex min-h-11 items-center text-xl font-bold tracking-tight text-ink"
       >
         LeiaNota
       </a>
-      <h1 className="mt-4 text-3xl font-black text-white">{content.title}</h1>
-      <p className="mt-2 text-sm text-slate-400">
+      <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink">{content.title}</h1>
+      <p className="mt-2 text-sm text-muted">
         Última atualização: {UPDATED_AT}
       </p>
-      <p className="mt-6 leading-relaxed text-slate-200">{content.intro}</p>
+      <p className="mt-6 max-w-2xl leading-7 text-secondary">{content.intro}</p>
       {content.sections.map((section) => (
         <section key={section.heading} className="mt-8">
-          <h2 className="text-lg font-bold text-white">{section.heading}</h2>
+          <h2 className="text-lg font-bold text-ink">{section.heading}</h2>
           {section.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3 leading-relaxed text-slate-300">
+            <p key={paragraph} className="mt-3 max-w-2xl leading-7 text-secondary">
               {paragraph}
             </p>
           ))}
         </section>
       ))}
-      <footer className="mt-12 flex flex-wrap gap-4 border-t border-white/10 pt-6 text-sm font-semibold text-cyan-100">
+      <footer className="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-6 text-sm font-semibold text-navy">
         <a href="/termos" className="min-h-11 py-2">Termos de uso</a>
         <a href="/privacidade" className="min-h-11 py-2">Privacidade</a>
         <a href="/suporte" className="min-h-11 py-2">Suporte</a>

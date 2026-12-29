@@ -14,7 +14,7 @@ import type { ApiRequestOptions, UploadJobResponse, UploadJobStatus } from "../.
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/Button";
 import { ErrorState } from "../ui/ErrorState";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { StatusBadge } from "../ui/StatusBadge";
 
@@ -39,6 +39,14 @@ const statusIcon: Record<UploadJobStatus, ReactElement> = {
   completed: <CheckCircle2 className="h-5 w-5" aria-hidden="true" />,
   failed: <XCircle className="h-5 w-5" aria-hidden="true" />,
   canceled: <XCircle className="h-5 w-5" aria-hidden="true" />,
+};
+
+const statusLabel: Record<UploadJobStatus, string> = {
+  pending: "Aguardando",
+  processing: "Processando",
+  completed: "Concluído",
+  failed: "Falhou",
+  canceled: "Cancelado",
 };
 
 const terminalStatuses: UploadJobStatus[] = ["completed", "failed", "canceled"];
@@ -134,7 +142,7 @@ export function UploadPanel({
 
     if (pollingRunRef.current === runId) {
       setIsPolling(false);
-      setError("Tempo limite ao aguardar processamento do upload.");
+      setError("Tempo limite ao aguardar o processamento do envio.");
     }
   };
 
@@ -165,11 +173,11 @@ export function UploadPanel({
   };
 
   return (
-    <GlassCard className="p-5 lg:p-6" elevated>
+    <SurfaceCard className="p-5 lg:p-6" elevated>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-lg font-black text-white">Upload</h2>
-          <p className="mt-1 text-sm text-slate-400">TXT, Markdown, HTML, JSON, PDF e DOCX</p>
+          <h2 className="text-lg font-bold text-ink">Enviar documento</h2>
+          <p className="mt-1 text-sm text-muted">TXT, Markdown, HTML, JSON, PDF e DOCX</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {supportedTypes.map((type) => (
@@ -191,10 +199,10 @@ export function UploadPanel({
             handleFile(event.dataTransfer.files.item(0));
           }}
           className={cn(
-            "grid min-h-72 place-items-center rounded-lg border border-dashed p-8 text-center transition",
+            "grid min-h-72 place-items-center rounded-md border border-dashed p-8 text-center transition",
             isDragging
-              ? "border-cyan-300/60 bg-cyan-300/10"
-              : "border-white/[0.14] bg-white/[0.04] hover:border-cyan-300/35 hover:bg-white/[0.07]",
+              ? "border-accent bg-selected"
+              : "border-line-strong bg-subtle hover:border-accent hover:bg-selected",
           )}
         >
           <input
@@ -206,14 +214,14 @@ export function UploadPanel({
             aria-label="Selecionar arquivo"
           />
           <div className="grid justify-items-center gap-4">
-            <div className="grid h-14 w-14 place-items-center rounded-lg border border-cyan-300/25 bg-cyan-400/10 text-cyan-100">
+            <div className="grid h-14 w-14 place-items-center rounded-md border-line bg-navy-soft text-navy">
               <UploadCloud className="h-7 w-7" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-base font-black text-white">
+              <p className="text-base font-bold text-ink">
                 {file ? file.name : "Arraste o documento"}
               </p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted">
                 {file ? `${Math.ceil(file.size / 1024)} KB` : "Selecione um arquivo local"}
               </p>
             </div>
@@ -229,12 +237,12 @@ export function UploadPanel({
 
         <div className="grid content-start gap-4">
           <label className="field-label">
-            Tenant opcional
+            Identificador da organização (opcional)
             <Input
               value={localTenant}
               onChange={(event) => setLocalTenant(event.target.value)}
-              placeholder="tenant-demo"
-              aria-label="Tenant do upload"
+              placeholder="empresa-exemplo"
+              aria-label="Organização do envio"
             />
           </label>
 
@@ -249,77 +257,77 @@ export function UploadPanel({
               )
             }
           >
-            {isUploading ? "Enviando" : "Indexar documento"}
+            {isUploading ? "Enviando" : "Enviar documento"}
           </Button>
 
           {error ? <ErrorState message={error} /> : null}
 
           {uploadResult ? (
-            <div className="rounded-lg border border-white/10 bg-white/[0.05] p-4">
+            <div className="rounded-md border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-slate-100">
+                <div className="flex items-center gap-2 text-ink">
                   <span className={cn(
-                    "grid h-8 w-8 place-items-center rounded-lg border",
+                    "grid h-8 w-8 place-items-center rounded-md border",
                     uploadResult.status === "completed"
-                      ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-100"
+                      ? "border-success-line bg-success-soft text-success"
                       : uploadResult.status === "failed"
-                        ? "border-rose-300/25 bg-rose-400/10 text-rose-100"
-                        : "border-cyan-300/25 bg-cyan-400/10 text-cyan-100",
+                        ? "border-danger-line bg-danger-soft text-danger"
+                        : "border-[#bfd0df] bg-navy-soft text-navy",
                   )}>
                     {statusIcon[uploadResult.status]}
                   </span>
                   <div>
-                    <p className="text-sm font-black">
+                    <p className="text-sm font-bold">
                       {uploadResult.status === "completed"
-                        ? "Upload completed"
+                        ? "Envio concluído"
                         : uploadResult.status === "failed"
-                          ? "Upload failed"
+                          ? "Envio falhou"
                           : uploadResult.status === "canceled"
-                            ? "Upload canceled"
-                            : "Upload em processamento"}
+                            ? "Envio cancelado"
+                            : "Envio em processamento"}
                     </p>
-                    <p className="text-xs text-slate-500">{uploadResult.message}</p>
+                    <p className="text-xs text-muted">{uploadResult.message}</p>
                   </div>
                 </div>
                 <StatusBadge
-                  label={uploadResult.status}
+                  label={statusLabel[uploadResult.status]}
                   tone={statusTone[uploadResult.status]}
                 />
               </div>
               <dl className="mt-4 grid gap-2 text-sm">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Arquivo</dt>
-                  <dd className="truncate text-slate-200">{uploadResult.filename}</dd>
+                  <dt className="text-muted">Arquivo</dt>
+                  <dd className="truncate text-secondary">{uploadResult.filename}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Tamanho</dt>
-                  <dd className="font-bold text-slate-100">
+                  <dt className="text-muted">Tamanho</dt>
+                  <dd className="font-bold text-ink">
                     {Math.ceil(uploadResult.file_size / 1024)} KB
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Job</dt>
-                  <dd className="max-w-40 truncate font-mono text-xs text-slate-300">
+                  <dt className="text-muted">Processamento</dt>
+                  <dd className="max-w-40 truncate font-mono text-xs text-secondary">
                     {uploadResult.job_id}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Tentativas</dt>
-                  <dd className="font-bold text-slate-100">
+                  <dt className="text-muted">Tentativas</dt>
+                  <dd className="font-bold text-ink">
                     {uploadResult.attempts}/{uploadResult.max_attempts}
                   </dd>
                 </div>
                 {uploadResult.document_id ? (
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Documento</dt>
-                    <dd className="max-w-40 truncate font-mono text-xs text-emerald-100">
+                    <dt className="text-muted">Documento</dt>
+                    <dd className="max-w-40 truncate font-mono text-xs text-success">
                       {uploadResult.document_id}
                     </dd>
                   </div>
                 ) : null}
               </dl>
               {uploadResult.status === "failed" && uploadResult.last_error ? (
-                <p className="mt-4 rounded-lg border border-rose-300/20 bg-rose-400/10 p-3 text-xs font-semibold text-rose-100">
+                <p className="mt-4 rounded-md border border-danger-line bg-danger-soft p-3 text-xs font-semibold text-danger">
                   {uploadResult.last_error}
                 </p>
               ) : null}
@@ -330,13 +338,13 @@ export function UploadPanel({
                   onClick={onOpenDocuments}
                   icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 >
-                  Abrir Documents
+                  Abrir Documentos
                 </Button>
               ) : null}
             </div>
           ) : null}
         </div>
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

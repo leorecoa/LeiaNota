@@ -269,7 +269,7 @@ async function mockOrganizationApi(page: Page) {
 
 async function signIn(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Email").fill("owner@example.com");
+  await page.getByLabel("E-mail").fill("owner@example.com");
   await page.getByLabel("Senha").fill("super-secret");
   await page.getByRole("button", { name: "Entrar" }).click();
 }
@@ -305,12 +305,11 @@ test.beforeEach(async ({ page }) => {
 test("renders dashboard status and global tenant controls", async ({ page }) => {
   await signIn(page);
 
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-  await expect(page.getByText("healthy").first()).toBeVisible();
-  await expect(page.getByText("ready").first()).toBeVisible();
-  await expect(page.getByText("database available")).toBeVisible();
-  await expect(page.getByLabel("Organizacao atual")).toHaveValue("tenant-alpha");
-  await expect(page.getByText("owner - sessão ativa")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
+  await expect(page.getByText("Operacional").first()).toBeVisible();
+  await expect(page.getByText("Banco de dados disponível")).toBeVisible();
+  await expect(page.getByLabel("Organização atual")).toHaveValue("tenant-alpha");
+  await expect(page.getByText("Proprietário · sessão ativa")).toBeVisible();
 });
 
 test("uploads a document with tenant and token headers", async ({ page }) => {
@@ -357,21 +356,21 @@ test("uploads a document with tenant and token headers", async ({ page }) => {
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Upload Ingestao/ }).click();
+  await page.getByRole("button", { name: /Enviar documento Notas e boletos/ }).click();
 
   await page.getByLabel("Selecionar arquivo").setInputFiles({
     name: "policy.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4\n% e2e fixture\n"),
   });
-  await page.getByRole("button", { name: "Indexar documento" }).click();
+  await page.getByRole("button", { name: "Enviar documento", exact: true }).click();
 
-  await expect(page.getByText("Upload completed")).toBeVisible();
+  await expect(page.getByText("Envio concluído")).toBeVisible();
   await expect(page.getByText("policy.pdf").first()).toBeVisible();
-  await expect(page.getByText("completed").first()).toBeVisible();
+  await expect(page.getByText("Concluído").first()).toBeVisible();
   await expect(page.getByText("doc-upload-1").first()).toBeVisible();
   await expect(page.getByText("1/3").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Abrir Documents" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abrir Documentos" })).toBeVisible();
   expect(statusCalls).toBeGreaterThan(1);
 });
 
@@ -451,26 +450,26 @@ test("manages upload job history with filters, retry and cancel", async ({ page 
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Upload Ingestao/ }).click();
+  await page.getByRole("button", { name: /Enviar documento Notas e boletos/ }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Upload jobs", exact: true }),
+    page.getByRole("heading", { name: "Histórico de envios", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("failed.pdf")).toBeVisible();
   await expect(page.getByText("pending.docx")).toBeVisible();
   await expect(page.getByText("Arquivo PDF invalido.").first()).toBeVisible();
 
-  await page.getByLabel("Filtro por status de upload").selectOption("failed");
-  await page.getByLabel("Filtro por filename de upload").fill("failed");
-  await page.getByRole("button", { name: "Filtrar uploads" }).click();
+  await page.getByLabel("Filtro por status do envio").selectOption("failed");
+  await page.getByLabel("Filtro por nome do arquivo").fill("failed");
+  await page.getByRole("button", { name: "Filtrar envios" }).click();
   expect(sawFilteredRequest).toBe(true);
 
-  await page.getByRole("button", { name: "Retry failed.pdf" }).click();
-  await expect(page.getByText("Job reenfileirado: failed.pdf")).toBeVisible();
+  await page.getByRole("button", { name: "Repetir envio de failed.pdf" }).click();
+  await expect(page.getByText("Envio reenfileirado: failed.pdf")).toBeVisible();
   expect(retryCalled).toBe(true);
 
-  await page.getByRole("button", { name: "Cancel pending.docx" }).click();
-  await expect(page.getByText("Job cancelado: pending.docx")).toBeVisible();
+  await page.getByRole("button", { name: "Cancelar envio de pending.docx" }).click();
+  await expect(page.getByText("Envio cancelado: pending.docx")).toBeVisible();
   expect(cancelCalled).toBe(true);
 });
 
@@ -579,16 +578,16 @@ test("manages documents with details, chunks, filters and delete", async ({ page
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Documents Library/ }).click();
+  await page.getByRole("button", { name: /Documentos Biblioteca/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Documents" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documentos" }).first()).toBeVisible();
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   await expect(page.getByText("application/pdf").first()).toBeVisible();
   await expect(page.getByText("Retention window is 180 days.")).toBeVisible();
-  await expect(page.getByText("source: manual.pdf")).toBeVisible();
-  await expect(page.getByText("page_count")).toBeVisible();
+  await expect(page.getByText("Origem: manual.pdf")).toBeVisible();
+  await expect(page.getByText("Páginas")).toBeVisible();
 
-  await page.getByLabel("Filtrar por source").fill("manual");
+  await page.getByLabel("Filtrar por origem").fill("manual");
   await page.getByRole("button", { name: "Filtrar documentos" }).click();
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   expect(sawFilteredRequest).toBe(true);
@@ -597,7 +596,7 @@ test("manages documents with details, chunks, filters and delete", async ({ page
     expect(dialog.message()).toContain("manual.pdf");
     await dialog.accept();
   });
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Remover" }).click();
 
   await expect(page.getByText("manual.pdf removido.")).toBeVisible();
   await expect(page.getByText("Sem documentos")).toBeVisible();
@@ -646,19 +645,19 @@ test("runs semantic search with retrieval controls and diagnostics", async ({ pa
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Search Retrieval/ }).click();
+  await page.getByRole("button", { name: /Busca Por conteúdo/ }).click();
 
-  await page.getByLabel("Consulta de busca semantica").fill("retention policy");
+  await page.getByLabel("Consulta de busca por conteúdo").fill("retention policy");
   await page.getByLabel("Quantidade de resultados").fill("7");
-  await page.getByLabel("Score threshold").fill("0.5");
-  await page.getByLabel("Filtro por source").fill("manual.pdf");
+  await page.getByLabel("Relevância mínima").fill("0.5");
+  await page.getByLabel("Filtro por origem").fill("manual.pdf");
   await page.getByRole("button", { name: "Buscar" }).click();
 
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   await expect(page.getByText("Retention window is 180 days for tenant alpha.")).toBeVisible();
-  await expect(page.getByText("score 0.920")).toBeVisible();
-  await expect(page.getByText("provider ollama")).toBeVisible();
-  await expect(page.getByText("tenant tenant-alpha")).toBeVisible();
+  await expect(page.getByText("Relevância 0,920")).toBeVisible();
+  await expect(page.getByText("Processamento: ollama")).toBeVisible();
+  await expect(page.getByText("Organização tenant-alpha")).toBeVisible();
 
   expect(capturedBody).toEqual({
     query: "retention policy",
@@ -712,20 +711,20 @@ test("asks chat and renders grounded answer with source metadata", async ({ page
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Chat RAG/ }).click();
+  await page.getByRole("button", { name: /Perguntas Com fontes/ }).click();
 
   await page.getByLabel("Quantidade de fontes").fill("4");
-  await page.getByLabel("Score threshold do chat").fill("0.2");
-  await page.getByLabel("Filtro de source do chat").fill("manual.pdf");
-  await page.getByLabel("Pergunta para o chat").fill("What is the retention window?");
-  await page.getByRole("button", { name: "Enviar" }).click();
+  await page.getByLabel("Relevância mínima das fontes").fill("0.2");
+  await page.getByLabel("Filtro de origem das fontes").fill("manual.pdf");
+  await page.getByLabel("Pergunta sobre os documentos").fill("What is the retention window?");
+  await page.getByRole("button", { name: "Perguntar", exact: true }).click();
 
   await expect(page.getByText("What is the retention window?")).toBeVisible();
   await expect(page.getByText("The retention window is 180 days [1].")).toBeVisible();
   await expect(page.getByText("[1] manual.pdf")).toBeVisible();
-  await expect(page.getByText("page 2")).toBeVisible();
-  await expect(page.getByText("paragraph 5")).toBeVisible();
-  await expect(page.getByText("provider ollama")).toBeVisible();
+  await expect(page.getByText("Página 2")).toBeVisible();
+  await expect(page.getByText("Parágrafo 5")).toBeVisible();
+  await expect(page.getByText("Processamento: ollama")).toBeVisible();
 
   expect(capturedBody).toEqual({
     question: "What is the retention window?",
@@ -737,33 +736,33 @@ test("asks chat and renders grounded answer with source metadata", async ({ page
 
 test("manages organization settings, invites and member roles", async ({ page }) => {
   await signIn(page);
-  await page.getByRole("button", { name: /Organization B2B admin/ }).click();
+  await page.getByRole("button", { name: /Organização Equipe e acesso/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Organization" }).first()).toBeVisible();
-  await expect(page.getByLabel("Nome da organizacao")).toHaveValue("Acme");
+  await expect(page.getByRole("heading", { name: "Organização" }).first()).toBeVisible();
+  await expect(page.getByLabel("Nome da organização")).toHaveValue("Acme");
 
-  await page.getByLabel("Nome da organizacao").fill("Acme Legal");
+  await page.getByLabel("Nome da organização").fill("Acme Legal");
   await page.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByText("Organizacao atualizada.")).toBeVisible();
+  await expect(page.getByText("Organização atualizada.")).toBeVisible();
 
-  await page.getByLabel("Email do convite").fill("new.member@example.com");
-  await page.getByLabel("Role do convite").selectOption("viewer");
+  await page.getByLabel("E-mail do convite").fill("new.member@example.com");
+  await page.getByLabel("Papel do convite").selectOption("viewer");
   await page.getByRole("button", { name: "Convidar" }).click();
   await expect(page.getByText("Convite criado para new.member@example.com.")).toBeVisible();
   await expect(page.getByText("new.member@example.com", { exact: true })).toBeVisible();
 
-  await page.getByLabel("Role de member@example.com").selectOption("viewer");
-  await expect(page.getByText("Role atualizado para member@example.com.")).toBeVisible();
+  await page.getByLabel("Papel de member@example.com").selectOption("viewer");
+  await expect(page.getByText("Papel atualizado para member@example.com.")).toBeVisible();
 
-  await page.getByLabel("Nome da API key").fill("Search Worker");
-  await page.getByLabel("Role da API key").selectOption("viewer");
-  await page.getByRole("button", { name: "Criar key" }).click();
-  await expect(page.getByText("API key criada: Search Worker.")).toBeVisible();
+  await page.getByLabel("Nome da chave de integração").fill("Search Worker");
+  await page.getByLabel("Papel da chave de integração").selectOption("viewer");
+  await page.getByRole("button", { name: "Criar chave" }).click();
+  await expect(page.getByText("Chave de integração criada: Search Worker.")).toBeVisible();
   await expect(page.getByText("rrk_new123_secret")).toBeVisible();
-  await expect(page.getByText("prefix new123")).toBeVisible();
+  await expect(page.getByText("Início da chave: new123")).toBeVisible();
 
   await page.getByRole("button", { name: "Revogar" }).first().click();
-  await expect(page.getByText("API key revogada: Search Worker.")).toBeVisible();
+  await expect(page.getByText("Chave de integração revogada: Search Worker.")).toBeVisible();
 });
 
 test("reviews an extracted payable and approves it", async ({ page }) => {

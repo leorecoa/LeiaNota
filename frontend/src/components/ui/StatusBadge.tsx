@@ -9,11 +9,11 @@ interface StatusBadgeProps {
 }
 
 const toneClasses: Record<StatusTone, string> = {
-  success: "border-emerald-300/25 bg-emerald-400/12 text-emerald-200",
-  warning: "border-amber-300/25 bg-amber-400/12 text-amber-200",
-  danger: "border-rose-300/25 bg-rose-400/12 text-rose-200",
-  neutral: "border-white/10 bg-white/8 text-slate-300",
-  info: "border-cyan-300/25 bg-cyan-400/12 text-cyan-200",
+  success: "border-success-line bg-success-soft text-success",
+  warning: "border-warning-line bg-warning-soft text-warning",
+  danger: "border-danger-line bg-danger-soft text-danger",
+  neutral: "border-line bg-subtle text-secondary",
+  info: "border-[#bfd0df] bg-navy-soft text-navy",
 };
 
 export function StatusBadge({
@@ -24,7 +24,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex min-h-7 items-center rounded-full border px-2.5 text-xs font-bold",
+        "inline-flex min-h-7 items-center whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold",
         toneClasses[tone],
         className,
       )}

@@ -19,24 +19,24 @@ export function ChatMessage({ message }: ChatMessageProps) {
       )}
     >
       {isAssistant ? (
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-cyan-300/20 bg-cyan-400/10 text-cyan-100">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-line bg-navy-soft text-navy">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </div>
       ) : null}
 
       <div
         className={cn(
-          "max-w-[760px] rounded-lg border px-4 py-3 text-sm leading-6 shadow-glass",
+          "max-w-[760px] rounded-md border px-4 py-3 text-sm leading-6",
           isAssistant
-            ? "border-white/10 bg-white/[0.07] text-slate-200"
-            : "border-violet-300/20 bg-violet-400/15 text-violet-50",
+            ? "border-line bg-surface text-ink"
+            : "border-[#bfd0df] bg-navy-soft text-ink",
         )}
       >
         <p className="whitespace-pre-wrap">{message.content}</p>
       </div>
 
       {!isAssistant ? (
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-violet-300/20 bg-violet-400/10 text-violet-100">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-[#b8d8d1] bg-selected text-accent">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </div>
       ) : null}

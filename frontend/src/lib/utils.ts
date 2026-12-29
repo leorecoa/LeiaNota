@@ -52,7 +52,7 @@ export function getMetadataLabel(metadata: Metadata, key: string): string {
 
 export function getProviderLabel(
   diagnostics?: RetrievalDiagnostics | null,
-  fallback = "Configured by API",
+  fallback = "Configurado no sistema",
 ): string {
   if (diagnostics?.embedding_provider) {
     const reranker =

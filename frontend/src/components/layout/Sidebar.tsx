@@ -5,8 +5,8 @@ import {
   MessageSquareText,
   ReceiptText,
   Settings,
+  FileCheck2,
   Search,
-  Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -31,8 +31,8 @@ interface NavItem {
 const navItems: NavItem[] = [
   {
     key: "dashboard",
-    label: "Dashboard",
-    description: "Status",
+    label: "Visão geral",
+    description: "Operação",
     icon: BarChart3,
   },
   {
@@ -43,32 +43,32 @@ const navItems: NavItem[] = [
   },
   {
     key: "upload",
-    label: "Upload",
-    description: "Ingestao",
+    label: "Enviar documento",
+    description: "Notas e boletos",
     icon: FileUp,
   },
   {
     key: "documents",
-    label: "Documents",
-    description: "Library",
+    label: "Documentos",
+    description: "Biblioteca",
     icon: FileStack,
   },
   {
     key: "search",
-    label: "Search",
-    description: "Retrieval",
+    label: "Busca",
+    description: "Por conteúdo",
     icon: Search,
   },
   {
     key: "chat",
-    label: "Chat",
-    description: "RAG",
+    label: "Perguntas",
+    description: "Com fontes",
     icon: MessageSquareText,
   },
   {
     key: "organization",
-    label: "Organization",
-    description: "B2B admin",
+    label: "Organização",
+    description: "Equipe e acesso",
     icon: Settings,
   },
 ];
@@ -80,17 +80,17 @@ interface SidebarProps {
 
 export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-white/10 bg-slate-950/72 px-4 py-5 backdrop-blur-2xl lg:block">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface px-4 py-5 lg:block">
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-3 px-2">
-          <div className="grid h-11 w-11 place-items-center rounded-md border border-cyan-300/20 bg-cyan-400/10 text-cyan-200">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
+          <div className="grid h-11 w-11 place-items-center rounded-md bg-navy text-white">
+            <FileCheck2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.18em] text-cyan-100">
-              LeiaNota
+            <p className="text-lg font-bold leading-6 text-ink">
+              Leia<span className="text-accent">Nota</span>
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">Document intelligence</p>
+            <p className="mt-0.5 text-xs font-medium text-muted">Contas a pagar</p>
           </div>
         </div>
 
@@ -105,37 +105,37 @@ export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
                 type="button"
                 onClick={() => onNavigate(item.key)}
                 className={cn(
-                  "group flex min-h-14 items-center gap-3 rounded-md border px-3 text-left transition",
+                  "group flex min-h-14 items-center gap-3 rounded-md border-l-4 px-3 text-left transition",
                   isActive
-                    ? "border-cyan-300/25 bg-cyan-300/10 text-white shadow-glow"
-                    : "border-transparent text-slate-400 hover:border-white/10 hover:bg-white/[0.07] hover:text-slate-100",
+                    ? "border-accent bg-selected text-ink"
+                    : "border-transparent text-secondary hover:bg-subtle hover:text-ink",
                 )}
               >
                 <span
                   className={cn(
                     "grid h-9 w-9 place-items-center rounded-md border transition",
                     isActive
-                      ? "border-cyan-300/25 bg-cyan-300/12 text-cyan-100"
-                      : "border-white/10 bg-white/[0.04] text-slate-400 group-hover:text-cyan-100",
+                      ? "border-success-line bg-surface text-accent"
+                      : "border-line bg-surface text-muted group-hover:text-navy",
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold">{item.label}</span>
-                  <span className="block text-xs text-slate-500">{item.description}</span>
+                  <span className="block text-xs text-muted">{item.description}</span>
                 </span>
               </button>
             );
           })}
         </nav>
 
-        <div className="mt-auto rounded-lg border border-white/10 bg-white/[0.04] p-4">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
-            Local-first
+        <div className="mt-auto rounded-md border border-line bg-subtle p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-navy">
+            Conferência humana
           </p>
-          <p className="mt-2 text-sm leading-6 text-slate-300">
-            Private RAG workflow with tenant-aware retrieval.
+          <p className="mt-2 text-sm leading-6 text-secondary">
+            Nenhum valor é aprovado sem a conferência da sua equipe.
           </p>
         </div>
       </div>

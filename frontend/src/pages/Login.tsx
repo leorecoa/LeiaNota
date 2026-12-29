@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { LogIn, UserPlus } from "lucide-react";
+import { FileCheck2, LogIn, UserPlus } from "lucide-react";
 
 import { ApiError, login, register } from "../lib/api";
 import type { AuthTokenResponse } from "../lib/types";
@@ -16,7 +16,7 @@ function errorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof Error) {
     return error.message;
   }
-  return "Nao foi possivel autenticar.";
+  return "Não foi possível autenticar.";
 }
 
 export function LoginPage({ onAuthenticated }: LoginPageProps) {
@@ -59,52 +59,65 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
 
   return (
     <main className="grid min-h-screen place-items-center px-4 py-8">
-      <section className="w-full max-w-md rounded-lg border border-white/10 bg-slate-950/72 p-6 shadow-glow backdrop-blur-2xl">
+      <section className="surface-card w-full max-w-md p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-md border border-cyan-300/20 bg-cyan-400/10 text-cyan-200">
-            {isRegister ? <UserPlus className="h-5 w-5" /> : <LogIn className="h-5 w-5" />}
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-navy text-white">
+            <FileCheck2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.18em] text-cyan-100">
-              LeiaNota
+            <p className="text-xl font-bold leading-6 text-ink">
+              Leia<span className="text-accent">Nota</span>
             </p>
-            <h1 className="mt-1 text-xl font-black text-white">
-              {isRegister ? "Criar organizacao" : "Entrar"}
-            </h1>
+            <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              Contas a pagar
+            </p>
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-md border border-white/10 bg-white/[0.04] p-1">
+        <h1 className="mt-7 text-2xl font-bold text-ink">
+          {isRegister ? "Criar organização" : "Entrar"}
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          {isRegister
+            ? "Crie a conta da sua organização para conferir notas e boletos."
+            : "Acesse a conferência de notas e boletos da sua organização."}
+        </p>
+
+        <div className="mt-6 grid grid-cols-2 gap-1 rounded-md border border-line bg-subtle p-1">
           <button
             type="button"
             onClick={() => setMode("login")}
-            className={`min-h-10 rounded-md text-sm font-bold transition ${
-              mode === "login" ? "bg-cyan-300 text-slate-950" : "text-slate-300"
+            className={`min-h-11 rounded-md text-sm font-semibold transition ${
+              mode === "login"
+                ? "bg-surface text-ink shadow-card"
+                : "text-secondary hover:text-ink"
             }`}
           >
-            Login
+            Já tenho conta
           </button>
           <button
             type="button"
             onClick={() => setMode("register")}
-            className={`min-h-10 rounded-md text-sm font-bold transition ${
-              mode === "register" ? "bg-cyan-300 text-slate-950" : "text-slate-300"
+            className={`min-h-11 rounded-md text-sm font-semibold transition ${
+              mode === "register"
+                ? "bg-surface text-ink shadow-card"
+                : "text-secondary hover:text-ink"
             }`}
           >
-            Registro
+            Criar conta
           </button>
         </div>
 
         <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
           <label className="field-label">
-            Email
+            E-mail
             <Input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
               required
-              aria-label="Email"
+              aria-label="E-mail"
             />
           </label>
 
@@ -133,38 +146,38 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
                 />
               </label>
               <label className="field-label">
-                Organizacao
+                Organização
                 <Input
                   value={organizationName}
                   onChange={(event) => setOrganizationName(event.target.value)}
                   required
-                  aria-label="Organizacao"
+                  aria-label="Organização"
                 />
               </label>
             </>
           ) : (
             <label className="field-label">
-              Organizacao opcional
+              Organização opcional
               <Input
                 value={organizationId}
                 onChange={(event) => setOrganizationId(event.target.value)}
-                placeholder="UUID quando necessario"
-                aria-label="Organizacao opcional"
+                placeholder="Identificador, quando necessário"
+                aria-label="Organização opcional"
               />
             </label>
           )}
 
           {error ? (
-            <p className="rounded-md border border-rose-300/20 bg-rose-500/10 px-3 py-2 text-sm font-semibold text-rose-100">
+            <p className="rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
               {error}
             </p>
           ) : null}
 
           <Button type="submit" disabled={isSubmitting} icon={isRegister ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}>
-            {isSubmitting ? "Autenticando..." : isRegister ? "Criar conta" : "Entrar"}
+            {isSubmitting ? "Aguarde..." : isRegister ? "Criar conta" : "Entrar"}
           </Button>
         </form>
-        <footer className="mt-6 flex flex-wrap justify-center gap-4 text-sm font-semibold text-cyan-100">
+        <footer className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm font-semibold text-navy">
           <a href="/termos" className="min-h-11 py-2">Termos de uso</a>
           <a href="/privacidade" className="min-h-11 py-2">Privacidade</a>
           <a href="/suporte" className="min-h-11 py-2">Suporte</a>
