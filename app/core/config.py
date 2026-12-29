@@ -90,6 +90,7 @@ class Settings(BaseSettings):
     METRICS_REQUIRE_ADMIN: bool = True
     JWT_SECRET_KEY: SecretStr = SecretStr("dev-only-change-me")
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    SESSION_COOKIE_NAME: str = "leianota_session"
     PASSWORD_HASH_ITERATIONS: int = 210_000
 
     STORAGE_ENDPOINT: str = "localhost:9000"

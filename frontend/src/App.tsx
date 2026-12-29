@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { ApiError, getHealth, getMe, getReady } from "./lib/api";
+import { ApiError, getHealth, getMe, getReady, logout } from "./lib/api";
 import type {
   ActivityItem,
   AuthTokenResponse,
@@ -90,22 +90,12 @@ function readStoredTenant(): string {
   return window.localStorage.getItem("ragresover.tenant") ?? "tenant-demo";
 }
 
-function readStoredToken(): string {
-  return window.localStorage.getItem("ragresover.token") ?? "";
-}
-
-function readStoredUser(): AuthUser | null {
-  const raw = window.localStorage.getItem("ragresover.user");
-  if (!raw) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(raw) as AuthUser;
-  } catch {
-    window.localStorage.removeItem("ragresover.user");
-    return null;
-  }
+// Session lives in an httpOnly cookie set by the API. The JWT and the
+// user profile are never persisted in localStorage; legacy keys from
+// older versions are purged on load.
+function purgeLegacySessionKeys(): void {
+  window.localStorage.removeItem("ragresover.token");
+  window.localStorage.removeItem("ragresover.user");
 }
 
 function selectTenant(user: AuthUser, preferredTenantId: string): string {
@@ -127,9 +117,9 @@ export default function App() {
 function AuthenticatedApp() {
   const [currentPage, setCurrentPage] = useState<PageKey>("dashboard");
   const [tenantId, setTenantId] = useState(readStoredTenant);
-  const [apiToken, setApiToken] = useState(readStoredToken);
-  const [authUser, setAuthUser] = useState<AuthUser | null>(readStoredUser);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(() => Boolean(readStoredToken()));
+  const [apiToken, setApiToken] = useState("");
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [ready, setReady] = useState<ReadyResponse | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -142,23 +132,8 @@ function AuthenticatedApp() {
     window.localStorage.setItem("ragresover.tenant", tenantId);
   }, [tenantId]);
 
-  useEffect(() => {
-    if (apiToken) {
-      window.localStorage.setItem("ragresover.token", apiToken);
-    } else {
-      window.localStorage.removeItem("ragresover.token");
-    }
-  }, [apiToken]);
-
-  useEffect(() => {
-    if (authUser) {
-      window.localStorage.setItem("ragresover.user", JSON.stringify(authUser));
-    } else {
-      window.localStorage.removeItem("ragresover.user");
-    }
-  }, [authUser]);
-
   const clearSession = useCallback(() => {
+    void logout().catch(() => undefined);
     setApiToken("");
     setAuthUser(null);
     setTenantId("tenant-demo");
@@ -168,7 +143,9 @@ function AuthenticatedApp() {
   const applyAuthResponse = useCallback(
     (response: AuthTokenResponse) => {
       const nextTenant = selectTenant(response.user, tenantId);
-      setApiToken(response.access_token);
+      // Cookie session marker only; the JWT itself stays in the
+      // httpOnly cookie and is never stored by the frontend.
+      setApiToken("cookie-session");
       setAuthUser(response.user);
       setTenantId(nextTenant);
       setCurrentPage("dashboard");
@@ -177,20 +154,17 @@ function AuthenticatedApp() {
   );
 
   useEffect(() => {
-    if (!apiToken) {
-      setIsCheckingAuth(false);
-      return;
-    }
-
+    purgeLegacySessionKeys();
     let active = true;
     setIsCheckingAuth(true);
 
-    getMe({ tenantId, apiToken })
+    getMe({ tenantId })
       .then((user) => {
         if (!active) {
           return;
         }
         setAuthUser(user);
+        setApiToken("cookie-session");
         setTenantId((currentTenant) => selectTenant(user, currentTenant));
       })
       .catch((caught) => {
@@ -198,7 +172,8 @@ function AuthenticatedApp() {
           return;
         }
         console.warn(caught instanceof Error ? caught.message : "Sessao expirada.");
-        clearSession();
+        setApiToken("");
+        setAuthUser(null);
       })
       .finally(() => {
         if (active) {

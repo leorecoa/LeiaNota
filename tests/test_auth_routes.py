@@ -102,3 +102,30 @@ def test_me_requires_authenticated_context(client):
     response = client.get("/auth/me")
 
     assert response.status_code == 401
+
+
+def test_login_sets_httponly_session_cookie(client_with_fake_db, monkeypatch):
+    async def fake_login(**kwargs):
+        return token_payload()
+
+    monkeypatch.setattr(auth_route, "authenticate_user", fake_login)
+
+    response = client_with_fake_db.post(
+        "/auth/login",
+        json={"email": "owner@example.com", "password": "super-secret"},
+    )
+
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith("leianota_session=jwt-token")
+    assert "HttpOnly" in cookie
+    assert "SameSite=lax" in cookie
+
+
+def test_logout_clears_session_cookie(client_with_fake_db):
+    response = client_with_fake_db.post("/auth/logout")
+
+    assert response.status_code == 204
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith("leianota_session=")
+    assert "Max-Age=0" in cookie

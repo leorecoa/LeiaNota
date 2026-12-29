@@ -31,7 +31,9 @@ async function mockBaseApi(page: Page) {
 function expectTenantHeaders(request: Request) {
   const headers = request.headers();
   expect(headers["x-tenant-id"]).toBe("tenant-alpha");
-  expect(headers.authorization).toBe("Bearer jwt-token");
+  // Session travels in the httpOnly cookie; the frontend never sends
+  // the JWT in an Authorization header.
+  expect(headers.authorization).toBeUndefined();
 }
 
 function authUser() {
@@ -62,20 +64,38 @@ function authTokenResponse() {
 }
 
 async function mockAuthApi(page: Page) {
+  let loggedIn = false;
   await page.route("**/auth/login", async (route) => {
     expect(route.request().postDataJSON()).toMatchObject({
       email: "owner@example.com",
       password: "super-secret",
     });
+    loggedIn = true;
     await route.fulfill({
       status: 200,
       contentType: "application/json",
+      headers: {
+        "set-cookie":
+          "leianota_session=e2e-session; HttpOnly; Path=/; SameSite=Lax",
+      },
       body: JSON.stringify(authTokenResponse()),
     });
   });
 
+  await page.route("**/auth/logout", async (route) => {
+    loggedIn = false;
+    await route.fulfill({ status: 204, body: "" });
+  });
+
   await page.route("**/auth/me", async (route) => {
-    expectTenantHeaders(route.request());
+    if (!loggedIn) {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "Autenticacao obrigatoria." }),
+      });
+      return;
+    }
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -290,7 +310,7 @@ test("renders dashboard status and global tenant controls", async ({ page }) => 
   await expect(page.getByText("ready").first()).toBeVisible();
   await expect(page.getByText("database available")).toBeVisible();
   await expect(page.getByLabel("Organizacao atual")).toHaveValue("tenant-alpha");
-  await expect(page.getByText("owner - JWT ativo")).toBeVisible();
+  await expect(page.getByText("owner - sessão ativa")).toBeVisible();
 });
 
 test("uploads a document with tenant and token headers", async ({ page }) => {

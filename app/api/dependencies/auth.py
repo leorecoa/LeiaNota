@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from uuid import UUID
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Cookie, Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -82,13 +82,19 @@ async def get_tenant_context(
     x_user_id: str | None = Header(default=None, alias="X-User-ID"),
     x_user_roles: str | None = Header(default=None, alias="X-User-Roles"),
     authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="leianota_session"),
     session: AsyncSession | None = Depends(get_db_session),
 ) -> TenantContext:
     user_id, roles = build_user_context(
         x_user_id=x_user_id,
         x_user_roles=x_user_roles,
     )
-    bearer_token = extract_bearer_token(authorization)
+    cookie_token = (
+        session_cookie.strip()
+        if isinstance(session_cookie, str) and session_cookie.strip()
+        else None
+    )
+    bearer_token = extract_bearer_token(authorization) or cookie_token
 
     legacy_token = (
         settings.API_AUTH_TOKEN.get_secret_value().strip()

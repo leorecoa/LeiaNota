@@ -34,7 +34,7 @@ It combines FastAPI, PostgreSQL/pgvector, MinIO, Ollama/OpenAI providers, and a 
 - Retrieval controls with score threshold and metadata filters
 - Optional Cohere reranking for retrieved candidates
 - Header-based tenant isolation for upload, search, and chat
-- JWT auth API with users, organizations, and membership-backed tenant access
+- JWT auth API with users, organizations, and membership-backed tenant access; browser session in an httpOnly cookie (never localStorage), Authorization header kept for API clients
 - Persistent audit events for mutable upload and document operations
 - RAG chat with retrieved sources
 - Provider switch between OpenAI and local Ollama
