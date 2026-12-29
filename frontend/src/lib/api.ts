@@ -131,6 +131,23 @@ export function getMe(options?: ApiRequestOptions): Promise<AuthUser> {
   return requestJson<AuthUser>("/auth/me", undefined, options);
 }
 
+export async function exportOrganizationData(
+  options?: ApiRequestOptions,
+): Promise<Blob> {
+  const response = await fetch(
+    `${API_BASE_URL}/organizations/current/export.json`,
+    { headers: buildHeaders(options), credentials: "include" },
+  );
+  if (!response.ok) {
+    throw new ApiError(
+      "Não foi possível exportar os dados da organização.",
+      response.status,
+      null,
+    );
+  }
+  return response.blob();
+}
+
 export function getCurrentOrganization(options?: ApiRequestOptions): Promise<Organization> {
   return requestJson<Organization>("/organizations/current", undefined, options);
 }

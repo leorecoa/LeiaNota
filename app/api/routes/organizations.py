@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import TenantContext, require_authenticated_context
@@ -15,6 +17,7 @@ from app.api.schemas.organizations import (
     UpdateOrganizationRequest,
 )
 from app.db.session import get_db_session
+from app.services.export import export_tenant_data
 from app.services.organizations import (
     create_organization_api_key,
     get_current_organization,
@@ -37,6 +40,20 @@ async def current_organization(
     session: AsyncSession = Depends(get_db_session),
 ):
     return await get_current_organization(session=session, context=context)
+
+
+@router.get("/current/export.json")
+async def export_current_organization(
+    context: TenantContext = Depends(require_authenticated_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    payload = await export_tenant_data(session=session, context=context)
+    return JSONResponse(
+        content=jsonable_encoder(payload),
+        headers={
+            "Content-Disposition": 'attachment; filename="leianota-export.json"'
+        },
+    )
 
 
 @router.patch("/current", response_model=OrganizationResponse)

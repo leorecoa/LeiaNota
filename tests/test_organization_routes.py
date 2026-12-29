@@ -235,3 +235,52 @@ def test_viewer_cannot_manage_organization():
         assert getattr(exc, "status_code") == 403
     else:
         raise AssertionError("viewer role should not manage organization")
+
+
+def test_export_current_organization_downloads_json(app, client_with_fake_db, monkeypatch):
+    async def fake_context():
+        return owner_context()
+
+    async def fake_export_tenant_data(**kwargs):
+        assert kwargs["context"].tenant_id == "22222222-2222-2222-2222-222222222222"
+        return {
+            "tenant_id": "22222222-2222-2222-2222-222222222222",
+            "organization": {"name": "Acme"},
+            "documents": [],
+            "payables": [],
+        }
+
+    app.dependency_overrides[organizations_route.require_authenticated_context] = fake_context
+    monkeypatch.setattr(
+        organizations_route,
+        "export_tenant_data",
+        fake_export_tenant_data,
+    )
+
+    response = client_with_fake_db.get("/organizations/current/export.json")
+
+    assert response.status_code == 200
+    assert "attachment" in response.headers["content-disposition"]
+    assert response.json()["organization"]["name"] == "Acme"
+
+
+def test_export_tenant_data_rejects_member_role():
+    import asyncio
+
+    import pytest
+    from fastapi import HTTPException
+
+    from app.services.export import export_tenant_data
+
+    member = auth_dependency.TenantContext(
+        tenant_id="22222222-2222-2222-2222-222222222222",
+        is_anonymous=False,
+        user_id="11111111-1111-1111-1111-111111111111",
+        roles=frozenset({"member"}),
+        memberships={"22222222-2222-2222-2222-222222222222": "member"},
+    )
+
+    with pytest.raises(HTTPException) as excinfo:
+        asyncio.run(export_tenant_data(session=None, context=member))
+
+    assert excinfo.value.status_code == 403
