@@ -21,6 +21,7 @@ import { Documents } from "./pages/Documents";
 import { LoginPage } from "./pages/Login";
 import { OrganizationPage } from "./pages/Organization";
 import { Payables } from "./pages/Payables";
+import { PlanPage } from "./pages/Plan";
 import { PublicPage, publicPageFromPath } from "./pages/PublicPages";
 import { SearchPage } from "./pages/Search";
 import { Upload } from "./pages/Upload";
@@ -54,6 +55,7 @@ const pageCopy: Record<PageKey, { title: string; subtitle: string }> = {
     title: "Organização",
     subtitle: "Membros, convites e acesso da organização.",
   },
+  plan: { title: "Plano", subtitle: "Assinatura, limites e uso do mês." },
 };
 
 function isReadyResponse(value: unknown): value is ReadyResponse {
@@ -337,6 +339,8 @@ function AuthenticatedApp() {
         );
       case "organization":
         return <OrganizationPage {...requestOptions} />;
+      case "plan":
+        return <PlanPage {...requestOptions} />;
       default:
         return null;
     }

@@ -858,3 +858,39 @@ test("public trust pages open without login", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Suporte" })).toBeVisible();
   await expect(page.getByText(/dias úteis/)).toBeVisible();
 });
+
+test("shows current plan, trial state and monthly usage", async ({ page }) => {
+  await page.route("**/billing/current-plan", async (route) => {
+    expectTenantHeaders(route.request());
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        status: "trial",
+        plan: {
+          code: "essencial",
+          name: "Essencial",
+          monthly_price_cents: 19900,
+          document_limit: 300,
+          user_limit: 3,
+        },
+        trial_ends_at: "2027-01-12T00:00:00",
+        current_period_start: null,
+        current_period_end: null,
+        price_locked_until: null,
+        period_month: "2026-12-01",
+        documents_processed: 42,
+        active_users: 2,
+      }),
+    });
+  });
+  await signIn(page);
+  await page.getByRole("button", { name: /Plano Assinatura e uso/ }).click();
+  await expect(page.getByRole("heading", { name: "Plano" }).first()).toBeVisible();
+  await expect(page.getByText("Plano Essencial")).toBeVisible();
+  await expect(page.getByText("Período de teste", { exact: true })).toBeVisible();
+  await expect(page.getByText(/199,00/)).toBeVisible();
+  await expect(page.getByText("42 de 300", { exact: true })).toBeVisible();
+  await expect(page.getByText("2 de 3", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Nenhuma cobrança foi criada/)).toBeVisible();
+});
