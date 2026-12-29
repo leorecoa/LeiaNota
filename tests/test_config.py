@@ -85,6 +85,50 @@ def test_database_url_with_asyncpg_driver_is_kept():
     assert str(settings.DATABASE_URL).startswith("postgresql+asyncpg://")
 
 
+@pytest.mark.parametrize(
+    ("raw_endpoint", "secure_setting", "expected_endpoint", "expected_secure"),
+    [
+        # Exact value pasted from the Supabase S3 panel on the public
+        # deploy: full URL with path, which the MinIO client rejects with
+        # "path in endpoint is not allowed".
+        (
+            "https://ref.storage.supabase.co/storage/v1/s3",
+            False,
+            "ref.storage.supabase.co",
+            True,
+        ),
+        (
+            "https://ref.storage.supabase.co/storage/v1/s3/",
+            False,
+            "ref.storage.supabase.co",
+            True,
+        ),
+        ("HTTPS://ref.storage.supabase.co/storage/v1/s3", False, "ref.storage.supabase.co", True),
+        (" https://ref.storage.supabase.co/storage/v1/s3 ", False, "ref.storage.supabase.co", True),
+        ("http://localhost:9000/", True, "localhost:9000", False),
+        ("https://storage.example.com:8443/s3", False, "storage.example.com:8443", True),
+        # No scheme: path/trailing slash still stripped, and the configured
+        # STORAGE_SECURE keeps deciding.
+        ("ref.storage.supabase.co/storage/v1/s3", True, "ref.storage.supabase.co", True),
+        ("localhost:9000/", False, "localhost:9000", False),
+        ("localhost:9000", False, "localhost:9000", False),
+        ("ref.storage.supabase.co", True, "ref.storage.supabase.co", True),
+    ],
+)
+def test_storage_endpoint_pasted_variants_are_normalized(
+    raw_endpoint, secure_setting, expected_endpoint, expected_secure
+):
+    settings = Settings(STORAGE_ENDPOINT=raw_endpoint, STORAGE_SECURE=secure_setting)
+
+    assert settings.STORAGE_ENDPOINT == expected_endpoint
+    assert settings.STORAGE_SECURE is expected_secure
+
+
+def test_storage_endpoint_without_host_is_rejected():
+    with pytest.raises(ValidationError, match="STORAGE_ENDPOINT"):
+        Settings(STORAGE_ENDPOINT="https:///storage/v1/s3")
+
+
 def test_chunk_overlap_must_be_smaller_than_chunk_size():
     with pytest.raises(ValidationError):
         Settings(CHUNK_SIZE=100, CHUNK_OVERLAP=100)

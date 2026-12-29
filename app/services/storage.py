@@ -7,7 +7,7 @@ import urllib3
 from anyio import to_thread
 from minio import Minio
 
-from app.core.config import settings
+from app.core.config import normalize_storage_endpoint, settings
 
 
 SAFE_OBJECT_RE = re.compile(r"[^A-Za-z0-9._-]+")
@@ -32,11 +32,14 @@ def parse_storage_path(storage_path: str) -> tuple[str, str]:
 
 class StorageService:
     def __init__(self):
+        # Settings already normalizes the pasted endpoint; repeating it here
+        # keeps the client safe if the setting is ever replaced at runtime.
+        endpoint, secure = normalize_storage_endpoint(settings.STORAGE_ENDPOINT)
         self.client = Minio(
-            settings.STORAGE_ENDPOINT,
+            endpoint,
             access_key=settings.STORAGE_ACCESS_KEY,
             secret_key=settings.STORAGE_SECRET_KEY.get_secret_value(),
-            secure=settings.STORAGE_SECURE,
+            secure=settings.STORAGE_SECURE if secure is None else secure,
             http_client=urllib3.PoolManager(
                 timeout=urllib3.Timeout(
                     connect=settings.STORAGE_CONNECT_TIMEOUT_SECONDS,
