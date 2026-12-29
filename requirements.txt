@@ -9,7 +9,7 @@ minio==7.2.20
 openai==2.38.0
 pydantic-settings==2.14.1
 pypdf==6.12.2
-pytest==9.0.3
+pytest==9.2.0
 python-docx==1.2.0
 python-multipart==0.0.29
 redis==5.3.1
