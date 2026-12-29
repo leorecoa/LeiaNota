@@ -2,47 +2,34 @@
 
 # LeiaNota
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React%20%2B%20TypeScript-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=111827)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-Queue%20%2B%20Worker-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![MinIO](https://img.shields.io/badge/MinIO-Object%20Storage-C72E49?style=for-the-badge&logo=minio&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+Documentos e contas a pagar com conferência humana.
 
-![RAG](https://img.shields.io/badge/RAG-Document%20AI-7C3AED?style=flat-square)
-![Auth](https://img.shields.io/badge/Auth-JWT%20%2B%20API%20Keys-0F766E?style=flat-square)
-![Tenant Isolation](https://img.shields.io/badge/Tenant%20Isolation-Enabled-16A34A?style=flat-square)
-![Reranking](https://img.shields.io/badge/Reranking-Cohere%20Optional-F97316?style=flat-square)
-![Observability](https://img.shields.io/badge/Observability-Metrics%20%2B%20Tracing-0284C7?style=flat-square)
-![Tests](https://img.shields.io/badge/Tests-Pytest%20%2B%20Playwright-0A9EDC?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Production--Oriented%20MVP-success?style=flat-square)
+O LeiaNota lê notas e boletos com texto extraível, organiza os dados para a
+conferência da equipe e mantém os documentos da organização pesquisáveis, com
+respostas acompanhadas das fontes. Nenhum valor é aprovado sem a conferência
+de uma pessoa.
 
+Produção: https://leianota.onrender.com
 
-LeiaNota is a local-first Retrieval-Augmented Generation platform for indexing private documents and asking questions over them with cited sources.
+## O que o sistema faz
 
-It combines FastAPI, PostgreSQL/pgvector, MinIO, Ollama/OpenAI providers, and a React/Vite web UI for upload, semantic search, and chat.
+- Extrai fornecedor, documento, valor, vencimento e linha digitável de notas e
+  boletos, com campos faltantes destacados para correção.
+- Permite aprovar ou rejeitar cada conta e exportar as aprovadas em CSV.
+- Recebe documentos TXT, Markdown, HTML, JSON, PDF e DOCX, com histórico de
+  processamento, repetição e cancelamento.
+- Mantém a biblioteca de documentos isolada por organização.
+- Busca trechos por conteúdo e responde perguntas citando as fontes.
+- Controla membros, convites, papéis e chaves de integração por organização.
+- Oferece páginas públicas de termos, privacidade e suporte, além de
+  exportação dos dados da organização sem senhas nem chaves.
 
-## Highlights
+## Identidade visual
 
-- Async document upload with durable Redis queue, retries, observable status, and job actions
-- Tenant-scoped document management with detail, chunk inspection, and delete
-- Text extraction for TXT, Markdown, HTML, JSON, PDF, and DOCX
-- Text chunking with LangChain text splitters
-- Vector persistence in PostgreSQL with pgvector
-- Semantic search over indexed chunks
-- Retrieval controls with score threshold and metadata filters
-- Optional Cohere reranking for retrieved candidates
-- Header-based tenant isolation for upload, search, and chat
-- JWT auth API with users, organizations, and membership-backed tenant access; browser session in an httpOnly cookie (never localStorage), Authorization header kept for API clients
-- Persistent audit events for mutable upload and document operations
-- RAG chat with retrieved sources
-- Provider switch between OpenAI and local Ollama
-- Docker Compose stack for local development
-- Alembic migrations for versioned database schema changes
-- React/Vite frontend with login, organization selection, demos, and manual usage
-- Public trust pages: `/termos`, `/privacidade` (LGPD) and `/suporte`, reachable without login
-- Tenant data export (`GET /organizations/current/export.json`, owner/admin): organization, members, document metadata, payables and audit events as one JSON backup, without password or API key hashes
+A interface usa papel claro neutro, superfícies brancas sólidas, tinta escura,
+marinho para a ação principal e verde-petróleo contido para seleção, foco e
+marca. Tokens, forma e padrões proibidos estão em
+[docs/IDENTIDADE_VISUAL.md](docs/IDENTIDADE_VISUAL.md).
 
 ## Architecture
 
@@ -172,7 +159,7 @@ Set `RERANKER_PROVIDER=cohere`, `COHERE_API_KEY`, and optionally `COHERE_RERANK_
 
 Upload content is checked against the declared type (PDF/DOCX signatures, JSON, HTML, and UTF-8 text) before storage. Upload now stores the raw file in MinIO, returns `202 Accepted` with a `job_id`, and enqueues the job. Poll `GET /uploads/{job_id}` until the status is `completed`, `failed`, or `canceled`; completed jobs include the indexed `document_id`, while failed jobs include attempts and error details. `GET /uploads` supports filters such as `status`, `filename`, `content_type`, date range, `document_id`, `limit`, and `offset`.
 
-Upload, upload status, documents, search, and chat accept `X-Tenant-ID` to isolate data by tenant. Anonymous access is disabled by default; it is available only with `ALLOW_ANONYMOUS_ACCESS=true` in development (`APP_ENV=development`), and any other environment refuses to start with it enabled. Without a credential, the tenant header alone does not grant access. Real auth is available through `/auth/register` and `/auth/login`, which return JWT bearer tokens backed by users, organizations, and memberships. Tenant-scoped API keys can be created under `/organizations/current/api-keys` and used with `X-API-Key`; keys are stored hashed and the raw key is shown only once. The React frontend stores the JWT locally, validates saved sessions through `/auth/me`, and sends the selected organization as `X-Tenant-ID`. The legacy shared `API_AUTH_TOKEN` path remains available for controlled deployments and compatibility.
+Upload, upload status, documents, search, and chat accept `X-Tenant-ID` to isolate data by tenant. Anonymous access is disabled by default; it is available only with `ALLOW_ANONYMOUS_ACCESS=true` in development (`APP_ENV=development`), and any other environment refuses to start with it enabled. Without a credential, the tenant header alone does not grant access. Real auth is available through `/auth/register` and `/auth/login`, which return JWT bearer tokens backed by users, organizations, and memberships. Tenant-scoped API keys can be created under `/organizations/current/api-keys` and used with `X-API-Key`; keys are stored hashed and the raw key is shown only once. The browser session uses an httpOnly cookie; the JWT is never stored in localStorage. The frontend validates the session through `/auth/me` and sends the selected organization as `X-Tenant-ID`. The legacy shared `API_AUTH_TOKEN` path remains available for controlled deployments and compatibility.
 
 RBAC is applied to sensitive actions: `viewer` can read, `member` can upload/retry/cancel jobs, and `owner`/`admin` can manage organization settings, API keys, invites, roles, and document deletion.
 
@@ -184,20 +171,12 @@ Every response includes `X-Request-ID` and `traceparent`. Send your own `X-Reque
 
 ## Frontend
 
-The React/Vite frontend in `frontend/` includes:
+A interface web em `frontend/` reúne entrada e criação de organização, visão
+geral, contas a pagar, envio e biblioteca de documentos, busca, perguntas com
+fontes e administração da organização. A sessão do navegador usa cookie
+httpOnly; nenhum token ou perfil fica no armazenamento local.
 
-- login and registration backed by the JWT auth API
-- current organization selection from authenticated memberships
-- organization settings with member roles and invitations
-- tenant-scoped API key creation and revocation
-- API readiness panel
-- async document upload with processing status
-- upload job history with filters, retry, and cancel actions
-- document management with metadata and chunk inspection
-- semantic search
-- chat with source display
-
-Useful frontend commands:
+Comandos úteis:
 
 ```powershell
 cd frontend

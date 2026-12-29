@@ -2,7 +2,7 @@ import { BookOpenCheck } from "lucide-react";
 
 import type { Source } from "../../lib/types";
 import { compactId, formatScore, getMetadataLabel } from "../../lib/utils";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { StatusBadge } from "../ui/StatusBadge";
 
 interface SourceCardProps {
@@ -15,7 +15,7 @@ export function SourceCard({ source }: SourceCardProps) {
   const section = getMetadataLabel(source.metadata, "section");
 
   return (
-    <GlassCard className="p-4">
+    <SurfaceCard className="p-4">
       <div className="flex items-start gap-3">
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-success-line bg-success-soft text-success">
           <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
@@ -42,6 +42,6 @@ export function SourceCard({ source }: SourceCardProps) {
           </p>
         </div>
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

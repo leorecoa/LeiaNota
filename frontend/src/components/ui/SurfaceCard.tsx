@@ -2,15 +2,15 @@ import type { HTMLAttributes } from "react";
 
 import { cn } from "../../lib/utils";
 
-interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
+interface SurfaceCardProps extends HTMLAttributes<HTMLDivElement> {
   elevated?: boolean;
 }
 
-export function GlassCard({
+export function SurfaceCard({
   className,
   elevated = false,
   ...props
-}: GlassCardProps) {
+}: SurfaceCardProps) {
   return (
     <div
       className={cn(

@@ -16,7 +16,7 @@ import {
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { LoadingState } from "../ui/LoadingState";
 import { StatusBadge } from "../ui/StatusBadge";
@@ -72,7 +72,7 @@ export function SearchPanel({
 
   return (
     <div className="grid gap-5">
-      <GlassCard className="p-5 lg:p-6" elevated>
+      <SurfaceCard className="p-5 lg:p-6" elevated>
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
           <label className="field-label xl:flex-1">
             Busca por conteúdo
@@ -127,10 +127,10 @@ export function SearchPanel({
             Buscar
           </Button>
         </div>
-      </GlassCard>
+      </SurfaceCard>
 
       {response?.diagnostics ? (
-        <GlassCard className="flex flex-wrap items-center gap-2 p-4">
+        <SurfaceCard className="flex flex-wrap items-center gap-2 p-4">
           <SlidersHorizontal className="h-4 w-4 text-accent" aria-hidden="true" />
           <StatusBadge label={`Processamento: ${getProviderLabel(response.diagnostics)}`} tone="info" />
           {response.diagnostics.returned_count !== undefined ? (
@@ -140,7 +140,7 @@ export function SearchPanel({
             <StatusBadge label={`Leitura de até ${response.diagnostics.fetch_limit} trechos`} />
           ) : null}
           <StatusBadge label={`Organização ${response.diagnostics.tenant_id ?? tenantId ?? "-"}`} />
-        </GlassCard>
+        </SurfaceCard>
       ) : null}
 
       {error ? <ErrorState message={error} /> : null}

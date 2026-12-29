@@ -3,7 +3,7 @@ import { Check, X } from "lucide-react";
 
 import type { PayableItem } from "../../lib/types";
 import { Button } from "../ui/Button";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { StatusBadge } from "../ui/StatusBadge";
 import {
@@ -55,7 +55,7 @@ export function PayableReviewPanel({
   );
 
   return (
-    <GlassCard className="self-start p-5 xl:sticky xl:top-40">
+    <SurfaceCard className="self-start p-5 xl:sticky xl:top-40">
       <h2 className="text-base font-bold text-ink">Conferência</h2>
       {!selected || !draft ? (
         <p className="mt-2 text-sm leading-6 text-muted">
@@ -111,6 +111,6 @@ export function PayableReviewPanel({
           )}
         </div>
       )}
-    </GlassCard>
+    </SurfaceCard>
   );
 }

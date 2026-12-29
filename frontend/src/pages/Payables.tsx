@@ -17,7 +17,7 @@ import type {
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
-import { GlassCard } from "../components/ui/GlassCard";
+import { SurfaceCard } from "../components/ui/SurfaceCard";
 import { LoadingState } from "../components/ui/LoadingState";
 import { PayableReviewPanel } from "../components/contas-a-pagar/PayableReviewPanel";
 import { PayableRow } from "../components/contas-a-pagar/PayableRow";
@@ -136,7 +136,7 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
 
   return (
     <div className="grid gap-5">
-      <GlassCard className="p-5">
+      <SurfaceCard className="p-5">
         <h2 className="text-base font-bold text-ink">
           Enviar nota ou boleto
         </h2>
@@ -168,7 +168,7 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
             Extrair conta
           </Button>
         </div>
-      </GlassCard>
+      </SurfaceCard>
 
       {error && payables.length > 0 ? <ErrorState message={error} /> : null}
       {notice ? (
@@ -178,7 +178,7 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
       ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
-        <GlassCard className="overflow-hidden">
+        <SurfaceCard className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
             <div>
               <h2 className="text-base font-bold text-ink">Contas a pagar</h2>
@@ -243,7 +243,7 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
               ))
             )}
           </div>
-        </GlassCard>
+        </SurfaceCard>
 
         <PayableReviewPanel
           selected={selected}

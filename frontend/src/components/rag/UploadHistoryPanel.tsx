@@ -17,7 +17,7 @@ import type {
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { LoadingState } from "../ui/LoadingState";
 import { StatusBadge } from "../ui/StatusBadge";
@@ -132,7 +132,7 @@ export function UploadHistoryPanel({
   };
 
   return (
-    <GlassCard className="p-5 lg:p-6" elevated>
+    <SurfaceCard className="p-5 lg:p-6" elevated>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Histórico de envios</h2>
@@ -293,6 +293,6 @@ export function UploadHistoryPanel({
           </div>
         )}
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

@@ -23,7 +23,7 @@ import {
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
-import { GlassCard } from "../components/ui/GlassCard";
+import { SurfaceCard } from "../components/ui/SurfaceCard";
 import { Input } from "../components/ui/Input";
 import { LoadingState } from "../components/ui/LoadingState";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -46,7 +46,7 @@ function metadataLabel(key: string): string {
 function MetadataList({ metadata }: { metadata: DocumentItem["metadata"] }) {
   const entries = Object.entries(metadata);
   if (!entries.length) {
-    return <p className="text-sm text-muted">Sem metadados.</p>;
+    return <p className="text-sm text-muted">Sem dados adicionais.</p>;
   }
 
   return (
@@ -104,7 +104,7 @@ function DocumentRow({
 
 function ChunkCard({ chunk }: { chunk: DocumentChunk }) {
   return (
-    <GlassCard className="p-4">
+    <SurfaceCard className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h4 className="text-sm font-bold text-ink">Trecho {chunk.chunk_index + 1}</h4>
@@ -120,7 +120,7 @@ function ChunkCard({ chunk }: { chunk: DocumentChunk }) {
           <StatusBadge key={key} label={`${metadataLabel(key)}: ${formatMetadataValue(value)}`} />
         ))}
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }
 
@@ -235,7 +235,7 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[420px_minmax(0,1fr)]">
-      <GlassCard className="grid content-start gap-4 p-5 lg:p-6" elevated>
+      <SurfaceCard className="grid content-start gap-4 p-5 lg:p-6" elevated>
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-ink">Documentos</h2>
@@ -305,10 +305,10 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
             />
           ))}
         </div>
-      </GlassCard>
+      </SurfaceCard>
 
       <div className="grid gap-5">
-        <GlassCard className="p-5 lg:p-6" elevated>
+        <SurfaceCard className="p-5 lg:p-6" elevated>
           {!detail && !isLoadingDetail ? (
             <EmptyState
               title="Selecione um documento"
@@ -351,7 +351,7 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
 
               <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
                 <div>
-                  <h3 className="mb-3 text-sm font-bold text-ink">Metadados</h3>
+                  <h3 className="mb-3 text-sm font-bold text-ink">Dados do documento</h3>
                   <MetadataList metadata={detail.metadata} />
                 </div>
                 <div className="rounded-md border border-line bg-subtle p-4">
@@ -378,7 +378,7 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
               </div>
             </div>
           ) : null}
-        </GlassCard>
+        </SurfaceCard>
 
         {detail ? (
           <div className="grid gap-3">

@@ -16,7 +16,7 @@ import { cn } from "../lib/utils";
 import type { PageKey } from "../components/layout/Sidebar";
 import { Button } from "../components/ui/Button";
 import { ErrorState } from "../components/ui/ErrorState";
-import { GlassCard } from "../components/ui/GlassCard";
+import { SurfaceCard } from "../components/ui/SurfaceCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
 
 interface DashboardProps {
@@ -67,7 +67,7 @@ function statusLabel(value: string): string {
 
 function MetricCard({ label, value, detail, icon: Icon, tone }: MetricCardProps) {
   return (
-    <GlassCard className="p-5">
+    <SurfaceCard className="p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
@@ -80,7 +80,7 @@ function MetricCard({ label, value, detail, icon: Icon, tone }: MetricCardProps)
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }
 
@@ -152,7 +152,7 @@ export function Dashboard({
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <GlassCard className="p-5 lg:p-6">
+        <SurfaceCard className="p-5 lg:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-bold text-ink">Atividade recente</h2>
@@ -192,9 +192,9 @@ export function Dashboard({
               </div>
             )}
           </div>
-        </GlassCard>
+        </SurfaceCard>
 
-        <GlassCard className="grid content-between gap-6 p-5 lg:p-6" elevated>
+        <SurfaceCard className="grid content-between gap-6 p-5 lg:p-6" elevated>
           <div>
             <h2 className="text-lg font-bold text-ink">Área de trabalho</h2>
             <p className="mt-2 text-sm leading-6 text-muted">
@@ -216,7 +216,7 @@ export function Dashboard({
               Fazer pergunta
             </Button>
           </div>
-        </GlassCard>
+        </SurfaceCard>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 {
-  "name": "ragresover-frontend",
+  "name": "leianota-frontend",
   "version": "1.0.0",
-  "description": "Premium React dashboard frontend for LeiaNota.",
+  "description": "Interface web do LeiaNota para documentos e contas a pagar.",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",

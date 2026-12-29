@@ -14,7 +14,7 @@ import type { ApiRequestOptions, UploadJobResponse, UploadJobStatus } from "../.
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/Button";
 import { ErrorState } from "../ui/ErrorState";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { StatusBadge } from "../ui/StatusBadge";
 
@@ -173,7 +173,7 @@ export function UploadPanel({
   };
 
   return (
-    <GlassCard className="p-5 lg:p-6" elevated>
+    <SurfaceCard className="p-5 lg:p-6" elevated>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Enviar documento</h2>
@@ -257,7 +257,7 @@ export function UploadPanel({
               )
             }
           >
-            {isUploading ? "Enviando" : "Indexar documento"}
+            {isUploading ? "Enviando" : "Enviar documento"}
           </Button>
 
           {error ? <ErrorState message={error} /> : null}
@@ -345,6 +345,6 @@ export function UploadPanel({
           ) : null}
         </div>
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }
