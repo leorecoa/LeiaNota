@@ -16,6 +16,18 @@ from decimal import Decimal, InvalidOperation
 CORE_FIELDS = ("supplier_name", "amount", "due_date", "document_number")
 
 _MONTHS = {
+    "jan": 1,
+    "fev": 2,
+    "mar": 3,
+    "abr": 4,
+    "mai": 5,
+    "jun": 6,
+    "jul": 7,
+    "ago": 8,
+    "set": 9,
+    "out": 10,
+    "nov": 11,
+    "dez": 12,
     "janeiro": 1,
     "fevereiro": 2,
     "marco": 3,
@@ -31,6 +43,10 @@ _MONTHS = {
 }
 
 _SUPPLIER_LABELS = (
+    "razao social do emitente",
+    "nome/razao social",
+    "beneficiario final",
+    "favorecido",
     "fornecedor",
     "emitente",
     "beneficiario",
@@ -38,6 +54,7 @@ _SUPPLIER_LABELS = (
     "razao social",
     "prestador de servicos",
     "prestador",
+    "emitido por",
 )
 _AMOUNT_LABELS = (
     "valor total da nota",
@@ -47,9 +64,15 @@ _AMOUNT_LABELS = (
     "valor do documento",
     "valor cobrado",
     "valor liquido",
+    "valor a pagar",
+    "montante",
+    "importancia de",
+    "total a pagar",
+    "a pagar",
+    "total",
     "valor",
 )
-_DUE_LABELS = ("data de vencimento", "vencimento", "pagar ate")
+_DUE_LABELS = ("data de vencimento", "data do vencimento", "prazo de pagamento", "vencimento", "venc.", "pagar ate")
 _ISSUE_LABELS = ("data de emissao", "emissao", "emitido em")
 _DOCUMENT_LABELS = (
     "numero da nota fiscal",
@@ -61,20 +84,22 @@ _DOCUMENT_LABELS = (
     "nosso numero",
     "numero da fatura",
     "fatura",
+    "recibo",
+    "referencia",
     "documento",
 )
 
 _MONEY_RE = re.compile(
-    r"(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})(?!\d)"
+    r"(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+,\d{1,2}|\d+\.\d{2})(?!\d)"
 )
-_DATE_NUMERIC_RE = re.compile(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b")
+_DATE_NUMERIC_RE = re.compile(r"\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})\b")
 _DATE_ISO_RE = re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b")
 _DATE_WORDS_RE = re.compile(
     r"\b(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})\b"
 )
 _CNPJ_RE = re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b")
 _CPF_RE = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
-_BARCODE_RE = re.compile(r"\b(?:\d[\d.\s]{38,}\d)\b")
+_BARCODE_RE = re.compile(r"\b(?:\d[\d. \t]{38,}\d)\b")
 
 
 @dataclass(frozen=True)
@@ -132,6 +157,8 @@ def parse_br_amount(raw: str) -> Decimal | None:
     try:
         if "," in text:
             return Decimal(text.replace(".", "").replace(",", "."))
+        if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", text):
+            return Decimal(text.replace(".", ""))
         return Decimal(text)
     except InvalidOperation:
         return None
@@ -141,11 +168,12 @@ def _extract_amount(folded: str) -> tuple[Decimal | None, float]:
     for label in _AMOUNT_LABELS:
         pattern = re.compile(
             r"(?<![a-z])" + re.escape(label) + r"\b[^\n;|]{0,24}?"
-            r"(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})(?!\d)"
+            r"(?:r\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+,\d{1,2})"
+            r"|(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+,\d{1,2}|\d+\.\d{2}))(?!\d)"
         )
         match = pattern.search(folded)
         if match:
-            amount = parse_br_amount(match.group(1))
+            amount = parse_br_amount(match.group(1) or match.group(2))
             if amount is not None and amount > 0:
                 return amount, 0.95
     candidates = [
@@ -162,6 +190,8 @@ def _parse_date_at(text: str) -> date | None:
     match = _DATE_NUMERIC_RE.search(text)
     if match:
         day, month, year = (int(part) for part in match.groups())
+        if year < 100:
+            year += 2000
     else:
         match = _DATE_ISO_RE.search(text)
         if match:
@@ -183,7 +213,7 @@ def _extract_labelled_date(
     folded: str, labels: tuple[str, ...]
 ) -> tuple[date | None, float]:
     for label in labels:
-        pattern = re.compile(r"(?<![a-z])" + re.escape(label) + r"\b([^\n;|]{0,40})")
+        pattern = re.compile(r"(?<![a-z])" + re.escape(label) + r"(?![a-z])([^;|]{0,40})")
         match = pattern.search(folded)
         if match:
             parsed = _parse_date_at(match.group(1))
@@ -209,6 +239,44 @@ def _extract_document_number(folded: str, original: str) -> tuple[str | None, fl
     return None, 0.0
 
 
+_SUPPLIER_CONTEXT = ("emitente", "beneficiario", "cedente", "prestador", "fornecedor")
+_OTHER_PARTY_CONTEXT = ("destinatario", "pagador", "comprador", "tomador", "cliente")
+_CNPJ_BARE_RE = re.compile(r"cnpj\D{0,12}(\d{14})\b")
+_CPF_BARE_RE = re.compile(r"cpf\D{0,12}(\d{11})\b")
+
+
+def _extract_supplier_document(folded: str, original: str) -> str | None:
+    """Pick the supplier's CNPJ/CPF, not the buyer's/payer's.
+
+    Documents list both parties; the first tax id in the text is often the
+    destinatario/pagador. Score candidates by the party label that precedes
+    them and accept unpunctuated ids only when labelled CNPJ/CPF.
+    """
+    candidates: list[tuple[int, int, str]] = []
+    for pattern in (_CNPJ_RE, _CPF_RE):
+        for match in pattern.finditer(original):
+            candidates.append((match.start(), match.end(), match.group(0)))
+    for pattern in (_CNPJ_BARE_RE, _CPF_BARE_RE):
+        for match in pattern.finditer(folded):
+            candidates.append(
+                (match.start(1), match.end(1), original[match.start(1) : match.end(1)])
+            )
+    if not candidates:
+        return None
+
+    def score(candidate: tuple[int, int, str]) -> tuple[int, int]:
+        start = candidate[0]
+        context = folded[max(0, start - 90) : start]
+        value = 0
+        if any(label in context for label in _SUPPLIER_CONTEXT):
+            value += 2
+        if any(label in context for label in _OTHER_PARTY_CONTEXT):
+            value -= 3
+        return value, -start
+
+    return max(candidates, key=score)[2]
+
+
 def _extract_barcode(folded: str) -> str | None:
     for match in _BARCODE_RE.finditer(folded):
         digits = re.sub(r"\D", "", match.group(0))
@@ -227,10 +295,8 @@ def extract_payable_fields(text: str) -> PayableExtraction:
     if supplier_name:
         confidence["supplier_name"] = 0.9
 
-    supplier_document = None
-    document_match = _CNPJ_RE.search(original) or _CPF_RE.search(original)
-    if document_match:
-        supplier_document = document_match.group(0)
+    supplier_document = _extract_supplier_document(folded, original)
+    if supplier_document:
         confidence["supplier_document"] = 0.95
 
     amount, amount_confidence = _extract_amount(folded)
