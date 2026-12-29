@@ -27,6 +27,13 @@ MIGRATED_PATHS = [
     "frontend/src/pages/Login.tsx",
     "frontend/src/pages/Payables.tsx",
     "frontend/src/pages/PublicPages.tsx",
+    "frontend/src/pages/Dashboard.tsx",
+    "frontend/src/pages/Documents.tsx",
+    "frontend/src/pages/Upload.tsx",
+    "frontend/src/components/rag/UploadPanel.tsx",
+    "frontend/src/components/rag/UploadHistoryPanel.tsx",
+    "frontend/src/lib/types.ts",
+    "frontend/src/lib/utils.ts",
 ]
 
 FORBIDDEN_PATTERNS = [

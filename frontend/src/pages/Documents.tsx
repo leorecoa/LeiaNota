@@ -32,10 +32,21 @@ interface DocumentsProps extends ApiRequestOptions {
   onDeleted: (document: DocumentItem) => void;
 }
 
+const METADATA_LABELS: Record<string, string> = {
+  source: "Origem",
+  page_count: "Páginas",
+  content_type: "Tipo de arquivo",
+  filename: "Arquivo",
+};
+
+function metadataLabel(key: string): string {
+  return METADATA_LABELS[key] ?? key;
+}
+
 function MetadataList({ metadata }: { metadata: DocumentItem["metadata"] }) {
   const entries = Object.entries(metadata);
   if (!entries.length) {
-    return <p className="text-sm text-slate-500">Sem metadados.</p>;
+    return <p className="text-sm text-muted">Sem metadados.</p>;
   }
 
   return (
@@ -43,12 +54,12 @@ function MetadataList({ metadata }: { metadata: DocumentItem["metadata"] }) {
       {entries.map(([key, value]) => (
         <div
           key={key}
-          className="grid gap-1 rounded-md border border-white/10 bg-white/[0.04] px-3 py-2"
+          className="grid gap-1 rounded-md border border-line bg-subtle px-3 py-2"
         >
-          <dt className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-            {key}
+          <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+            {metadataLabel(key)}
           </dt>
-          <dd className="break-words text-sm text-slate-200">
+          <dd className="break-words text-sm text-secondary">
             {formatMetadataValue(value)}
           </dd>
         </div>
@@ -70,18 +81,18 @@ function DocumentRow({
     <button
       type="button"
       onClick={onSelect}
-      className={`grid gap-3 rounded-lg border p-4 text-left transition ${
+      className={`grid gap-3 rounded-md border p-4 text-left transition ${
         selected
-          ? "border-cyan-300/35 bg-cyan-300/10"
-          : "border-white/10 bg-white/[0.04] hover:border-cyan-300/20 hover:bg-white/[0.07]"
+          ? "border-accent bg-selected"
+           : "border-line bg-surface hover:border-line-strong hover:bg-subtle"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-black text-white">{document.file_name}</h3>
-          <p className="mt-1 text-xs text-slate-500">{compactId(document.id)}</p>
+          <h3 className="truncate text-sm font-bold text-ink">{document.file_name}</h3>
+          <p className="mt-1 text-xs text-muted">{compactId(document.id)}</p>
         </div>
-        <StatusBadge label={`${document.chunks_count} chunks`} tone="info" />
+        <StatusBadge label={`${document.chunks_count} trechos`} tone="info" />
       </div>
       <div className="flex flex-wrap gap-2">
         <StatusBadge label={document.content_type} />
@@ -96,17 +107,17 @@ function ChunkCard({ chunk }: { chunk: DocumentChunk }) {
     <GlassCard className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h4 className="text-sm font-black text-white">Chunk #{chunk.chunk_index}</h4>
-          <p className="mt-1 text-xs text-slate-500">{compactId(chunk.id)}</p>
+          <h4 className="text-sm font-bold text-ink">Trecho {chunk.chunk_index + 1}</h4>
+          <p className="mt-1 text-xs text-muted">{compactId(chunk.id)}</p>
         </div>
         <StatusBadge label={getMetadataLabel(chunk.metadata, "source")} />
       </div>
-      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-300">
+      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-secondary">
         {chunk.content}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {Object.entries(chunk.metadata).map(([key, value]) => (
-          <StatusBadge key={key} label={`${key}: ${formatMetadataValue(value)}`} />
+          <StatusBadge key={key} label={`${metadataLabel(key)}: ${formatMetadataValue(value)}`} />
         ))}
       </div>
     </GlassCard>
@@ -227,8 +238,8 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
       <GlassCard className="grid content-start gap-4 p-5 lg:p-6" elevated>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-black text-white">Documents</h2>
-            <p className="mt-1 text-sm text-slate-500">{documents.length} documentos</p>
+            <h2 className="text-lg font-bold text-ink">Documentos</h2>
+            <p className="mt-1 text-sm text-muted">{documents.length} documentos</p>
           </div>
           <Button
             variant="secondary"
@@ -242,21 +253,21 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
 
         <div className="grid gap-3">
           <label className="field-label">
-            Source
+            Origem
             <Input
               value={sourceFilter}
               onChange={(event) => setSourceFilter(event.target.value)}
               placeholder="manual.pdf"
-              aria-label="Filtrar por source"
+              aria-label="Filtrar por origem"
             />
           </label>
           <label className="field-label">
-            Content type
+            Tipo de arquivo
             <Input
               value={contentTypeFilter}
               onChange={(event) => setContentTypeFilter(event.target.value)}
               placeholder="application/pdf"
-              aria-label="Filtrar por content type"
+              aria-label="Filtrar por tipo de arquivo"
             />
           </label>
           <Button
@@ -269,7 +280,7 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
 
         {error ? <ErrorState message={error} /> : null}
         {success ? (
-          <div className="rounded-lg border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm font-bold text-emerald-100">
+          <div className="rounded-md border border-success-line bg-success-soft p-4 text-sm font-semibold text-success">
             {success}
           </div>
         ) : null}
@@ -279,7 +290,7 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
         {!isLoadingList && !documents.length ? (
           <EmptyState
             title="Sem documentos"
-            description="Aguardando upload no tenant atual."
+            description="Envie um documento para ele aparecer nesta biblioteca."
             icon={<FileStack className="h-5 w-5" aria-hidden="true" />}
           />
         ) : null}
@@ -301,7 +312,7 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
           {!detail && !isLoadingDetail ? (
             <EmptyState
               title="Selecione um documento"
-              description="Detalhes e chunks aparecem aqui."
+              description="Detalhes e trechos aparecem aqui."
               icon={<FileStack className="h-5 w-5" aria-hidden="true" />}
               className="min-h-96"
             />
@@ -313,13 +324,13 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
             <div className="grid gap-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
                     Documento
                   </p>
-                  <h2 className="mt-2 truncate text-2xl font-black text-white">
+                  <h2 className="mt-2 truncate text-2xl font-bold text-ink">
                     {detail.file_name}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">{compactId(detail.id)}</p>
+                  <p className="mt-1 text-sm text-muted">{compactId(detail.id)}</p>
                 </div>
                 <Button
                   variant="danger"
@@ -327,38 +338,38 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
                   disabled={isDeleting}
                   icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
                 >
-                  {isDeleting ? "Removendo" : "Delete"}
+                  {isDeleting ? "Removendo" : "Remover"}
                 </Button>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <StatusBadge label={detail.content_type} tone="info" />
                 <StatusBadge label={formatBytes(detail.file_size)} />
-                <StatusBadge label={`${detail.chunks_count} chunks`} tone="success" />
-                <StatusBadge label={`tenant ${detail.tenant_id}`} />
+                <StatusBadge label={`${detail.chunks_count} trechos`} tone="success" />
+                <StatusBadge label={`Organização ${detail.tenant_id}`} />
               </div>
 
               <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
                 <div>
-                  <h3 className="mb-3 text-sm font-black text-white">Metadados</h3>
+                  <h3 className="mb-3 text-sm font-bold text-ink">Metadados</h3>
                   <MetadataList metadata={detail.metadata} />
                 </div>
-                <div className="rounded-lg border border-white/10 bg-white/[0.04] p-4">
-                  <h3 className="text-sm font-black text-white">Resumo</h3>
+                <div className="rounded-md border border-line bg-subtle p-4">
+                  <h3 className="text-sm font-bold text-ink">Resumo</h3>
                   <dl className="mt-4 grid gap-3 text-sm">
                     <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Criado em</dt>
-                      <dd className="text-right text-slate-200">{formatDate(detail.created_at)}</dd>
+                      <dt className="text-muted">Criado em</dt>
+                      <dd className="text-right text-secondary">{formatDate(detail.created_at)}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Source</dt>
-                      <dd className="truncate text-right text-slate-200">
+                      <dt className="text-muted">Origem</dt>
+                      <dd className="truncate text-right text-secondary">
                         {getMetadataLabel(detail.metadata, "source")}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Chunks carregados</dt>
-                      <dd className="text-right text-slate-200">
+                      <dt className="text-muted">Trechos carregados</dt>
+                      <dd className="text-right text-secondary">
                         {chunks.length} / {totalChunks}
                       </dd>
                     </div>
@@ -372,8 +383,8 @@ export function Documents({ tenantId, apiToken, onDeleted }: DocumentsProps) {
         {detail ? (
           <div className="grid gap-3">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="text-base font-black text-white">Chunks</h3>
-              <StatusBadge label={`${totalChunks} total`} tone="info" />
+              <h3 className="text-base font-bold text-ink">Trechos</h3>
+              <StatusBadge label={`${totalChunks} no total`} tone="info" />
             </div>
             {chunks.map((chunk) => (
               <ChunkCard key={chunk.id} chunk={chunk} />

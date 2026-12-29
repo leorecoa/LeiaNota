@@ -125,7 +125,7 @@ function AuthenticatedApp() {
   const [statusError, setStatusError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [documentsCount, setDocumentsCount] = useState(0);
-  const [activeProvider, setActiveProvider] = useState("Configured by API");
+  const [activeProvider, setActiveProvider] = useState("Configurado no sistema");
   const [activities, setActivities] = useState<ActivityItem[]>([]);
 
   useEffect(() => {
@@ -239,9 +239,9 @@ function AuthenticatedApp() {
     (response: UploadJobResponse) => {
       setDocumentsCount((current) => current + 1);
       addActivity({
-        label: `Upload: ${response.filename}`,
-        detail: `Job ${response.status} com documento ${response.document_id ?? "pendente"}`,
-        tone: "emerald",
+        label: `Envio: ${response.filename}`,
+        detail: `Processamento concluído · documento ${response.document_id ?? "pendente"}`,
+        category: "envio",
       });
     },
     [addActivity],
@@ -251,9 +251,9 @@ function AuthenticatedApp() {
     (document: { file_name: string; chunks_count: number }) => {
       setDocumentsCount((current) => Math.max(0, current - 1));
       addActivity({
-        label: `Delete: ${document.file_name}`,
-        detail: `${document.chunks_count} chunks removidos`,
-        tone: "cyan",
+        label: `Remoção: ${document.file_name}`,
+        detail: `${document.chunks_count} trechos removidos`,
+        category: "documento",
       });
     },
     [addActivity],
@@ -262,9 +262,9 @@ function AuthenticatedApp() {
   const handleSearched = useCallback(
     (response: SearchResponse) => {
       addActivity({
-        label: `Search: ${response.query}`,
-        detail: `${response.results.length} trechos recuperados`,
-        tone: "cyan",
+        label: `Busca: ${response.query}`,
+        detail: `${response.results.length} trechos encontrados`,
+        category: "busca",
       });
     },
     [addActivity],
@@ -273,9 +273,9 @@ function AuthenticatedApp() {
   const handleAnswered = useCallback(
     (response: ChatResponse) => {
       addActivity({
-        label: `Chat: ${response.question}`,
+        label: `Pergunta: ${response.question}`,
         detail: `${response.sources.length} fontes citadas`,
-        tone: "violet",
+        category: "pergunta",
       });
     },
     [addActivity],

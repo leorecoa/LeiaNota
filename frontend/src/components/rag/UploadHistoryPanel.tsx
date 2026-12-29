@@ -37,9 +37,17 @@ const statusTone: Record<
   canceled: "neutral",
 };
 
+const statusLabel: Record<UploadJobStatus, string> = {
+  pending: "Aguardando",
+  processing: "Processando",
+  completed: "Concluído",
+  failed: "Falhou",
+  canceled: "Cancelado",
+};
+
 function formatDate(value?: string | null): string {
   if (!value) {
-    return "n/a";
+    return "—";
   }
   return new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
@@ -82,7 +90,7 @@ export function UploadHistoryPanel({
       const response = await listUploadJobs(filters, requestOptions);
       setJobs(response.uploads);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Falha ao carregar uploads.");
+      setError(caught instanceof Error ? caught.message : "Falha ao carregar o histórico de envios.");
     } finally {
       setIsLoading(false);
     }
@@ -99,10 +107,10 @@ export function UploadHistoryPanel({
     setFeedback(null);
     try {
       await retryUploadJob(job.job_id, requestOptions);
-      setFeedback(`Job reenfileirado: ${job.filename}`);
+      setFeedback(`Envio reenfileirado: ${job.filename}`);
       await loadJobs();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Falha ao reenfileirar job.");
+      setError(caught instanceof Error ? caught.message : "Falha ao reenfileirar o envio.");
     } finally {
       setActionJobId(null);
     }
@@ -114,10 +122,10 @@ export function UploadHistoryPanel({
     setFeedback(null);
     try {
       await cancelUploadJob(job.job_id, requestOptions);
-      setFeedback(`Job cancelado: ${job.filename}`);
+      setFeedback(`Envio cancelado: ${job.filename}`);
       await loadJobs();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Falha ao cancelar job.");
+      setError(caught instanceof Error ? caught.message : "Falha ao cancelar o envio.");
     } finally {
       setActionJobId(null);
     }
@@ -127,8 +135,8 @@ export function UploadHistoryPanel({
     <GlassCard className="p-5 lg:p-6" elevated>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-lg font-black text-white">Upload jobs</h2>
-          <p className="mt-1 text-sm text-slate-400">Historico operacional por tenant</p>
+          <h2 className="text-lg font-bold text-ink">Histórico de envios</h2>
+          <p className="mt-1 text-sm text-muted">Processamentos recentes da organização</p>
         </div>
         <Button
           variant="secondary"
@@ -142,7 +150,7 @@ export function UploadHistoryPanel({
             )
           }
         >
-          Refresh
+          Atualizar
         </Button>
       </div>
 
@@ -153,23 +161,23 @@ export function UploadHistoryPanel({
             className="input-surface"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as UploadJobStatus | "")}
-            aria-label="Filtro por status de upload"
+            aria-label="Filtro por status do envio"
           >
             <option value="">Todos</option>
-            <option value="pending">pending</option>
-            <option value="processing">processing</option>
-            <option value="completed">completed</option>
-            <option value="failed">failed</option>
-            <option value="canceled">canceled</option>
+            <option value="pending">Aguardando</option>
+            <option value="processing">Processando</option>
+            <option value="completed">Concluído</option>
+            <option value="failed">Falhou</option>
+            <option value="canceled">Cancelado</option>
           </select>
         </label>
         <label className="field-label">
-          Filename
+          Nome do arquivo
           <Input
             value={filenameFilter}
             onChange={(event) => setFilenameFilter(event.target.value)}
             placeholder="manual.pdf"
-            aria-label="Filtro por filename de upload"
+            aria-label="Filtro por nome do arquivo"
           />
         </label>
         <Button
@@ -178,12 +186,12 @@ export function UploadHistoryPanel({
           onClick={() => void loadJobs()}
           icon={<Filter className="h-4 w-4" aria-hidden="true" />}
         >
-          Filtrar uploads
+          Filtrar envios
         </Button>
       </div>
 
       {feedback ? (
-        <p className="mt-4 rounded-lg border border-emerald-300/20 bg-emerald-400/10 p-3 text-sm font-bold text-emerald-100">
+        <p className="mt-4 rounded-md border border-success-line bg-success-soft p-3 text-sm font-semibold text-success">
           {feedback}
         </p>
       ) : null}
@@ -191,36 +199,36 @@ export function UploadHistoryPanel({
 
       <div className="mt-5">
         {isLoading ? (
-          <LoadingState label="Carregando upload jobs" />
+          <LoadingState label="Carregando histórico de envios" />
         ) : jobs.length === 0 ? (
           <EmptyState
-            title="Sem upload jobs"
-            description="Os jobs enviados para este tenant aparecem aqui."
+            title="Sem envios"
+            description="Os documentos enviados pela organização aparecem aqui."
           />
         ) : (
           <div className="grid gap-3">
             {jobs.map((job) => (
               <div
                 key={job.job_id}
-                className="rounded-lg border border-white/10 bg-white/[0.04] p-4"
+                className="rounded-md border border-line bg-surface p-4"
               >
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate text-sm font-black text-white">
+                      <h3 className="truncate text-sm font-bold text-ink">
                         {job.filename}
                       </h3>
-                      <StatusBadge label={job.status} tone={statusTone[job.status]} />
+                      <StatusBadge label={statusLabel[job.status]} tone={statusTone[job.status]} />
                       <StatusBadge
                         label={`${job.attempts}/${job.max_attempts}`}
                         tone="neutral"
                       />
                     </div>
-                    <p className="mt-1 truncate font-mono text-xs text-slate-500">
+                    <p className="mt-1 truncate font-mono text-xs text-muted">
                       {job.job_id}
                     </p>
                     {jobError(job) ? (
-                      <p className="mt-3 rounded-lg border border-rose-300/20 bg-rose-400/10 p-3 text-xs font-semibold text-rose-100">
+                      <p className="mt-3 rounded-md border border-danger-line bg-danger-soft p-3 text-xs font-semibold text-danger">
                         {jobError(job)}
                       </p>
                     ) : null}
@@ -234,7 +242,7 @@ export function UploadHistoryPanel({
                         disabled={actionJobId === job.job_id}
                         onClick={() => void handleRetry(job)}
                         icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
-                        aria-label={`Retry ${job.filename}`}
+                        aria-label={`Repetir envio de ${job.filename}`}
                       >
                         Retry
                       </Button>
@@ -246,9 +254,9 @@ export function UploadHistoryPanel({
                         disabled={actionJobId === job.job_id}
                         onClick={() => void handleCancel(job)}
                         icon={<Ban className="h-4 w-4" aria-hidden="true" />}
-                        aria-label={`Cancel ${job.filename}`}
+                        aria-label={`Cancelar envio de ${job.filename}`}
                       >
-                        Cancel
+                        Cancelar
                       </Button>
                     ) : null}
                   </div>
@@ -256,26 +264,26 @@ export function UploadHistoryPanel({
 
                 <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-2 xl:grid-cols-4">
                   <div>
-                    <dt className="text-slate-500">Content type</dt>
-                    <dd className="mt-1 truncate font-semibold text-slate-200">
+                    <dt className="text-muted">Tipo de arquivo</dt>
+                    <dd className="mt-1 truncate font-semibold text-secondary">
                       {job.content_type}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Created</dt>
-                    <dd className="mt-1 font-semibold text-slate-200">
+                    <dt className="text-muted">Criado</dt>
+                    <dd className="mt-1 font-semibold text-secondary">
                       {formatDate(job.created_at)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Updated</dt>
-                    <dd className="mt-1 font-semibold text-slate-200">
+                    <dt className="text-muted">Atualizado</dt>
+                    <dd className="mt-1 font-semibold text-secondary">
                       {formatDate(job.updated_at)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Finished</dt>
-                    <dd className="mt-1 font-semibold text-slate-200">
+                    <dt className="text-muted">Concluído</dt>
+                    <dd className="mt-1 font-semibold text-secondary">
                       {formatDate(job.finished_at)}
                     </dd>
                   </div>

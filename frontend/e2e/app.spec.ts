@@ -307,9 +307,9 @@ test("renders dashboard status and global tenant controls", async ({ page }) => 
 
   await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
   await expect(page.getByText("Operacional").first()).toBeVisible();
-  await expect(page.getByText("database available")).toBeVisible();
+  await expect(page.getByText("Banco de dados disponível")).toBeVisible();
   await expect(page.getByLabel("Organização atual")).toHaveValue("tenant-alpha");
-  await expect(page.getByText("owner · sessão ativa")).toBeVisible();
+  await expect(page.getByText("Proprietário · sessão ativa")).toBeVisible();
 });
 
 test("uploads a document with tenant and token headers", async ({ page }) => {
@@ -365,12 +365,12 @@ test("uploads a document with tenant and token headers", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Indexar documento" }).click();
 
-  await expect(page.getByText("Upload completed")).toBeVisible();
+  await expect(page.getByText("Envio concluído")).toBeVisible();
   await expect(page.getByText("policy.pdf").first()).toBeVisible();
-  await expect(page.getByText("completed").first()).toBeVisible();
+  await expect(page.getByText("Concluído").first()).toBeVisible();
   await expect(page.getByText("doc-upload-1").first()).toBeVisible();
   await expect(page.getByText("1/3").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Abrir Documents" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abrir Documentos" })).toBeVisible();
   expect(statusCalls).toBeGreaterThan(1);
 });
 
@@ -453,23 +453,23 @@ test("manages upload job history with filters, retry and cancel", async ({ page 
   await page.getByRole("button", { name: /Enviar documento Notas e boletos/ }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Upload jobs", exact: true }),
+    page.getByRole("heading", { name: "Histórico de envios", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("failed.pdf")).toBeVisible();
   await expect(page.getByText("pending.docx")).toBeVisible();
   await expect(page.getByText("Arquivo PDF invalido.").first()).toBeVisible();
 
-  await page.getByLabel("Filtro por status de upload").selectOption("failed");
-  await page.getByLabel("Filtro por filename de upload").fill("failed");
-  await page.getByRole("button", { name: "Filtrar uploads" }).click();
+  await page.getByLabel("Filtro por status do envio").selectOption("failed");
+  await page.getByLabel("Filtro por nome do arquivo").fill("failed");
+  await page.getByRole("button", { name: "Filtrar envios" }).click();
   expect(sawFilteredRequest).toBe(true);
 
-  await page.getByRole("button", { name: "Retry failed.pdf" }).click();
-  await expect(page.getByText("Job reenfileirado: failed.pdf")).toBeVisible();
+  await page.getByRole("button", { name: "Repetir envio de failed.pdf" }).click();
+  await expect(page.getByText("Envio reenfileirado: failed.pdf")).toBeVisible();
   expect(retryCalled).toBe(true);
 
-  await page.getByRole("button", { name: "Cancel pending.docx" }).click();
-  await expect(page.getByText("Job cancelado: pending.docx")).toBeVisible();
+  await page.getByRole("button", { name: "Cancelar envio de pending.docx" }).click();
+  await expect(page.getByText("Envio cancelado: pending.docx")).toBeVisible();
   expect(cancelCalled).toBe(true);
 });
 
@@ -584,10 +584,10 @@ test("manages documents with details, chunks, filters and delete", async ({ page
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   await expect(page.getByText("application/pdf").first()).toBeVisible();
   await expect(page.getByText("Retention window is 180 days.")).toBeVisible();
-  await expect(page.getByText("source: manual.pdf")).toBeVisible();
-  await expect(page.getByText("page_count")).toBeVisible();
+  await expect(page.getByText("Origem: manual.pdf")).toBeVisible();
+  await expect(page.getByText("Páginas")).toBeVisible();
 
-  await page.getByLabel("Filtrar por source").fill("manual");
+  await page.getByLabel("Filtrar por origem").fill("manual");
   await page.getByRole("button", { name: "Filtrar documentos" }).click();
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   expect(sawFilteredRequest).toBe(true);
@@ -596,7 +596,7 @@ test("manages documents with details, chunks, filters and delete", async ({ page
     expect(dialog.message()).toContain("manual.pdf");
     await dialog.accept();
   });
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Remover" }).click();
 
   await expect(page.getByText("manual.pdf removido.")).toBeVisible();
   await expect(page.getByText("Sem documentos")).toBeVisible();
