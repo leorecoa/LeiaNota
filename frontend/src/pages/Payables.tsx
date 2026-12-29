@@ -44,6 +44,7 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -74,14 +75,17 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
 
   const run = async (action: () => Promise<PayableItem>, message: string) => {
     setIsBusy(true);
-    setError(null);
+    setActionError(null);
+    setNotice(null);
     try {
       const updated = await action();
       select(updated);
       setNotice(message);
       await refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Ação não concluída.");
+      setActionError(
+        caught instanceof Error ? caught.message : "Ação não concluída.",
+      );
     } finally {
       setIsBusy(false);
     }
@@ -128,7 +132,9 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
       link.click();
       URL.revokeObjectURL(url);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Exportação falhou.");
+      setActionError(
+        caught instanceof Error ? caught.message : "Exportação falhou.",
+      );
     } finally {
       setIsBusy(false);
     }
@@ -170,6 +176,7 @@ export function Payables({ tenantId, apiToken }: ApiRequestOptions) {
         </div>
       </SurfaceCard>
 
+      {actionError ? <ErrorState message={actionError} /> : null}
       {error && payables.length > 0 ? <ErrorState message={error} /> : null}
       {notice ? (
         <p className="rounded-md border border-success-line bg-success-soft p-4 text-sm font-semibold text-success">

@@ -121,6 +121,18 @@ async def extract_payable(
         extraction = extract_payable_fields(
             "\n".join(document.page_content for document in documents)
         )
+        duplicate = await PayableRepository(session).find_duplicate(
+            tenant_id=tenant.tenant_id,
+            extraction=extraction,
+        )
+        if duplicate is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Já existe uma conta desse fornecedor com esse documento "
+                    "e valor. Confira a conta existente antes de enviar de novo."
+                ),
+            )
         storage_path = await storage_service.upload_file(
             file_name, file_bytes, content_type
         )

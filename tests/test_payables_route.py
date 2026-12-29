@@ -4,7 +4,7 @@ from decimal import Decimal
 from unittest.mock import AsyncMock, patch
 from uuid import UUID, uuid4
 
-from app.repositories.payables import PayableRecord
+from app.repositories.payables import PayableRecord, is_duplicate_payable
 
 HEADERS = {"X-Tenant-ID": "tenant-a", "X-User-Roles": "member"}
 NOTA = (
@@ -66,6 +66,12 @@ class FakePayableRepository:
         self.records[(record.tenant_id, record.id)] = record
         return record
 
+    async def find_duplicate(self, *, tenant_id, extraction):
+        for (tenant, _), record in self.records.items():
+            if tenant == tenant_id and is_duplicate_payable(record, extraction):
+                return record
+        return None
+
     async def list_payables(self, *, tenant_id, status=None):
         return [
             record
@@ -109,13 +115,13 @@ def patch_all(repository):
     )
 
 
-def extract(client, repository, headers=HEADERS):
+def extract(client, repository, headers=HEADERS, nota=NOTA):
     repo_patch, storage_patch, audit_patch = patch_all(repository)
     with repo_patch, storage_patch, audit_patch:
         return client.post(
             "/payables/extract",
             headers=headers,
-            files={"file": ("nota.txt", NOTA.encode(), "text/plain")},
+            files={"file": ("nota.txt", nota.encode(), "text/plain")},
         )
 
 
@@ -216,3 +222,78 @@ def test_reject_marks_status(client_with_fake_db):
 
     assert response.status_code == 200
     assert response.json()["status"] == "rejected"
+
+
+def test_extract_duplicate_pending_is_blocked(client_with_fake_db):
+    repository = FakePayableRepository()
+    first = extract(client_with_fake_db, repository)
+    second = extract(client_with_fake_db, repository)
+
+    assert first.status_code == 201
+    assert second.status_code == 409
+    assert "Já existe uma conta desse fornecedor" in second.json()["detail"]
+    assert len(repository.records) == 1
+
+
+def test_extract_duplicate_approved_is_blocked(client_with_fake_db):
+    repository = FakePayableRepository()
+    created = extract(client_with_fake_db, repository).json()
+    repo_patch, storage_patch, audit_patch = patch_all(repository)
+    with repo_patch, storage_patch, audit_patch:
+        approved = client_with_fake_db.post(
+            f"/payables/{created['id']}/approve", headers=HEADERS
+        )
+    second = extract(client_with_fake_db, repository)
+
+    assert approved.status_code == 200
+    assert second.status_code == 409
+    assert len(repository.records) == 1
+
+
+def test_extract_after_rejection_is_allowed(client_with_fake_db):
+    repository = FakePayableRepository()
+    created = extract(client_with_fake_db, repository).json()
+    repo_patch, storage_patch, audit_patch = patch_all(repository)
+    with repo_patch, storage_patch, audit_patch:
+        rejected = client_with_fake_db.post(
+            f"/payables/{created['id']}/reject", headers=HEADERS
+        )
+    second = extract(client_with_fake_db, repository)
+
+    assert rejected.status_code == 200
+    assert second.status_code == 201
+    assert len(repository.records) == 2
+
+
+def test_extract_different_document_or_amount_is_allowed(client_with_fake_db):
+    repository = FakePayableRepository()
+    first = extract(client_with_fake_db, repository)
+    other_document = extract(
+        client_with_fake_db,
+        repository,
+        nota=NOTA.replace("000.123.456", "000.123.457"),
+    )
+    other_amount = extract(
+        client_with_fake_db,
+        repository,
+        nota=NOTA.replace("R$ 1.234,56", "R$ 1.234,57"),
+    )
+
+    assert first.status_code == 201
+    assert other_document.status_code == 201
+    assert other_amount.status_code == 201
+    assert len(repository.records) == 3
+
+
+def test_extract_same_document_in_other_tenant_is_allowed(client_with_fake_db):
+    repository = FakePayableRepository()
+    first = extract(client_with_fake_db, repository)
+    other_tenant = extract(
+        client_with_fake_db,
+        repository,
+        headers={"X-Tenant-ID": "tenant-b", "X-User-Roles": "member"},
+    )
+
+    assert first.status_code == 201
+    assert other_tenant.status_code == 201
+    assert len(repository.records) == 2
