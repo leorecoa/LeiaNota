@@ -3,11 +3,11 @@ from collections.abc import AsyncGenerator
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy import text
 
-from app.core.config import settings
+from app.core.config import normalize_database_url, settings
 
 
 engine = create_async_engine(
-    str(settings.DATABASE_URL),
+    normalize_database_url(str(settings.DATABASE_URL)),
     connect_args={"timeout": settings.DATABASE_CONNECT_TIMEOUT_SECONDS},
     pool_pre_ping=True,
 )
