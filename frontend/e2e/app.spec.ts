@@ -647,17 +647,17 @@ test("runs semantic search with retrieval controls and diagnostics", async ({ pa
   await signIn(page);
   await page.getByRole("button", { name: /Busca Por conteúdo/ }).click();
 
-  await page.getByLabel("Consulta de busca semantica").fill("retention policy");
+  await page.getByLabel("Consulta de busca por conteúdo").fill("retention policy");
   await page.getByLabel("Quantidade de resultados").fill("7");
-  await page.getByLabel("Score threshold").fill("0.5");
-  await page.getByLabel("Filtro por source").fill("manual.pdf");
+  await page.getByLabel("Relevância mínima").fill("0.5");
+  await page.getByLabel("Filtro por origem").fill("manual.pdf");
   await page.getByRole("button", { name: "Buscar" }).click();
 
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   await expect(page.getByText("Retention window is 180 days for tenant alpha.")).toBeVisible();
-  await expect(page.getByText("score 0.920")).toBeVisible();
-  await expect(page.getByText("provider ollama")).toBeVisible();
-  await expect(page.getByText("tenant tenant-alpha")).toBeVisible();
+  await expect(page.getByText("Relevância 0,920")).toBeVisible();
+  await expect(page.getByText("Processamento: ollama")).toBeVisible();
+  await expect(page.getByText("Organização tenant-alpha")).toBeVisible();
 
   expect(capturedBody).toEqual({
     query: "retention policy",
@@ -714,17 +714,17 @@ test("asks chat and renders grounded answer with source metadata", async ({ page
   await page.getByRole("button", { name: /Perguntas Com fontes/ }).click();
 
   await page.getByLabel("Quantidade de fontes").fill("4");
-  await page.getByLabel("Score threshold do chat").fill("0.2");
-  await page.getByLabel("Filtro de source do chat").fill("manual.pdf");
-  await page.getByLabel("Pergunta para o chat").fill("What is the retention window?");
-  await page.getByRole("button", { name: "Enviar", exact: true }).click();
+  await page.getByLabel("Relevância mínima das fontes").fill("0.2");
+  await page.getByLabel("Filtro de origem das fontes").fill("manual.pdf");
+  await page.getByLabel("Pergunta sobre os documentos").fill("What is the retention window?");
+  await page.getByRole("button", { name: "Perguntar", exact: true }).click();
 
   await expect(page.getByText("What is the retention window?")).toBeVisible();
   await expect(page.getByText("The retention window is 180 days [1].")).toBeVisible();
   await expect(page.getByText("[1] manual.pdf")).toBeVisible();
-  await expect(page.getByText("page 2")).toBeVisible();
-  await expect(page.getByText("paragraph 5")).toBeVisible();
-  await expect(page.getByText("provider ollama")).toBeVisible();
+  await expect(page.getByText("Página 2")).toBeVisible();
+  await expect(page.getByText("Parágrafo 5")).toBeVisible();
+  await expect(page.getByText("Processamento: ollama")).toBeVisible();
 
   expect(capturedBody).toEqual({
     question: "What is the retention window?",
@@ -739,30 +739,30 @@ test("manages organization settings, invites and member roles", async ({ page })
   await page.getByRole("button", { name: /Organização Equipe e acesso/ }).click();
 
   await expect(page.getByRole("heading", { name: "Organização" }).first()).toBeVisible();
-  await expect(page.getByLabel("Nome da organizacao")).toHaveValue("Acme");
+  await expect(page.getByLabel("Nome da organização")).toHaveValue("Acme");
 
-  await page.getByLabel("Nome da organizacao").fill("Acme Legal");
+  await page.getByLabel("Nome da organização").fill("Acme Legal");
   await page.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByText("Organizacao atualizada.")).toBeVisible();
+  await expect(page.getByText("Organização atualizada.")).toBeVisible();
 
-  await page.getByLabel("Email do convite").fill("new.member@example.com");
-  await page.getByLabel("Role do convite").selectOption("viewer");
+  await page.getByLabel("E-mail do convite").fill("new.member@example.com");
+  await page.getByLabel("Papel do convite").selectOption("viewer");
   await page.getByRole("button", { name: "Convidar" }).click();
   await expect(page.getByText("Convite criado para new.member@example.com.")).toBeVisible();
   await expect(page.getByText("new.member@example.com", { exact: true })).toBeVisible();
 
-  await page.getByLabel("Role de member@example.com").selectOption("viewer");
-  await expect(page.getByText("Role atualizado para member@example.com.")).toBeVisible();
+  await page.getByLabel("Papel de member@example.com").selectOption("viewer");
+  await expect(page.getByText("Papel atualizado para member@example.com.")).toBeVisible();
 
-  await page.getByLabel("Nome da API key").fill("Search Worker");
-  await page.getByLabel("Role da API key").selectOption("viewer");
-  await page.getByRole("button", { name: "Criar key" }).click();
-  await expect(page.getByText("API key criada: Search Worker.")).toBeVisible();
+  await page.getByLabel("Nome da chave de integração").fill("Search Worker");
+  await page.getByLabel("Papel da chave de integração").selectOption("viewer");
+  await page.getByRole("button", { name: "Criar chave" }).click();
+  await expect(page.getByText("Chave de integração criada: Search Worker.")).toBeVisible();
   await expect(page.getByText("rrk_new123_secret")).toBeVisible();
-  await expect(page.getByText("prefix new123")).toBeVisible();
+  await expect(page.getByText("Início da chave: new123")).toBeVisible();
 
   await page.getByRole("button", { name: "Revogar" }).first().click();
-  await expect(page.getByText("API key revogada: Search Worker.")).toBeVisible();
+  await expect(page.getByText("Chave de integração revogada: Search Worker.")).toBeVisible();
 });
 
 test("reviews an extracted payable and approves it", async ({ page }) => {

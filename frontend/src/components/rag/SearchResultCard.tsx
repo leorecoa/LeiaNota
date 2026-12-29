@@ -16,32 +16,34 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
   const contentType = getMetadataLabel(result.metadata, "content_type");
 
   return (
-    <GlassCard className="p-4 transition hover:border-cyan-300/20 hover:bg-white/[0.08]">
+    <GlassCard className="p-4 transition hover:border-line-strong hover:bg-subtle">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-violet-300/20 bg-violet-400/10 text-violet-100">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-line bg-navy-soft text-navy">
             <FileText className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-black text-white">{result.file_name}</h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <h3 className="truncate text-sm font-bold text-ink">{result.file_name}</h3>
+            <p className="mt-1 text-xs text-muted">
               {compactId(result.document_id)} / {compactId(result.chunk_id)}
             </p>
           </div>
         </div>
-        <StatusBadge label={`score ${formatScore(result.score)}`} tone="info" />
+        <StatusBadge label={`Relevância ${formatScore(result.score).replace(".", ",")}`} tone="info" />
       </div>
 
-      <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-300">
+      <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-secondary">
         {result.content}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <StatusBadge label={`source ${source}`} />
-        <StatusBadge label={`type ${contentType}`} />
-        {page !== "-" ? <StatusBadge label={`page ${page}`} tone="success" /> : null}
+        {source !== "-" ? <StatusBadge label={`Origem: ${source}`} /> : null}
+        {contentType !== "-" ? (
+          <StatusBadge label={`Tipo: ${contentType}`} />
+        ) : null}
+        {page !== "-" ? <StatusBadge label={`Página ${page}`} tone="success" /> : null}
         {paragraph !== "-" ? (
-          <StatusBadge label={`paragraph ${paragraph}`} tone="success" />
+          <StatusBadge label={`Parágrafo ${paragraph}`} tone="success" />
         ) : null}
       </div>
     </GlassCard>

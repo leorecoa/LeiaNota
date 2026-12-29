@@ -34,6 +34,20 @@ MIGRATED_PATHS = [
     "frontend/src/components/rag/UploadHistoryPanel.tsx",
     "frontend/src/lib/types.ts",
     "frontend/src/lib/utils.ts",
+    "frontend/src/pages/Search.tsx",
+    "frontend/src/pages/Chat.tsx",
+    "frontend/src/pages/Organization.tsx",
+    "frontend/src/components/rag/SearchPanel.tsx",
+    "frontend/src/components/rag/ChatPanel.tsx",
+    "frontend/src/components/rag/ChatMessage.tsx",
+    "frontend/src/components/rag/SearchResultCard.tsx",
+    "frontend/src/components/rag/SourceCard.tsx",
+    "frontend/src/components/rag/SourcesPanel.tsx",
+    "frontend/src/components/organizacao/ApiKeysPanel.tsx",
+    "frontend/src/components/organizacao/InvitationsPanel.tsx",
+    "frontend/src/components/organizacao/MembersPanel.tsx",
+    "frontend/src/components/organizacao/OrganizationAccessPanel.tsx",
+    "frontend/src/components/organizacao/organizationPresentation.ts",
 ]
 
 FORBIDDEN_PATTERNS = [

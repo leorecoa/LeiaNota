@@ -12,8 +12,8 @@ export function SourcesPanel({ sources }: SourcesPanelProps) {
   return (
     <aside className="grid min-h-0 gap-4">
       <div>
-        <h2 className="text-base font-black text-white">Fontes</h2>
-        <p className="mt-1 text-sm text-slate-500">{sources.length} referencias</p>
+        <h2 className="text-base font-bold text-ink">Fontes</h2>
+        <p className="mt-1 text-sm text-muted">{sources.length} {sources.length === 1 ? "referência" : "referências"}</p>
       </div>
 
       <div className="grid min-h-0 gap-3 overflow-auto pr-1">
@@ -22,7 +22,7 @@ export function SourcesPanel({ sources }: SourcesPanelProps) {
         ) : (
           <EmptyState
             title="Sem fontes"
-            description="Aguardando citacoes recuperadas."
+            description="As fontes citadas na resposta aparecem aqui."
             icon={<Library className="h-5 w-5" aria-hidden="true" />}
             className="min-h-64"
           />
