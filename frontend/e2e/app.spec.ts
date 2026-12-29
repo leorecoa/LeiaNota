@@ -797,8 +797,21 @@ test("reviews an extracted payable and approves it", async ({ page }) => {
       body: JSON.stringify({ payables: records, count: records.length }),
     });
   });
+  let extractCalls = 0;
   await page.route("**/payables/extract", async (route) => {
     expectTenantHeaders(route.request());
+    extractCalls += 1;
+    if (extractCalls > 1) {
+      await route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          detail:
+            "Já existe uma conta desse fornecedor com esse documento e valor. Confira a conta existente antes de enviar de novo.",
+        }),
+      });
+      return;
+    }
     records = [payable];
     await route.fulfill({
       status: 201,
@@ -839,6 +852,16 @@ test("reviews an extracted payable and approves it", async ({ page }) => {
   await page.getByRole("button", { name: "Aprovar" }).click();
   await expect(page.getByText("Conta aprovada.")).toBeVisible();
   await expect(page.getByText("Aprovada").first()).toBeVisible();
+
+  await page.getByLabel("Arquivo da nota ou boleto").setInputFiles({
+    name: "nota.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("nota ficticia"),
+  });
+  await page.getByRole("button", { name: "Extrair conta" }).click();
+  await expect(
+    page.getByText(/Já existe uma conta desse fornecedor/),
+  ).toBeVisible();
 });
 
 test("public trust pages open without login", async ({ page }) => {

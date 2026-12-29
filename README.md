@@ -16,6 +16,9 @@ Produção: https://leianota.onrender.com
 - Extrai fornecedor, documento, valor, vencimento e linha digitável de notas e
   boletos, com campos faltantes destacados para correção.
 - Permite aprovar ou rejeitar cada conta e exportar as aprovadas em CSV.
+- Recusa o envio duplicado da mesma conta (mesmo fornecedor, documento e
+  valor) com aviso claro, sem apagar a conta existente; após rejeição, o
+  reenvio é permitido.
 - Recebe documentos TXT, Markdown, HTML, JSON, PDF e DOCX, com histórico de
   processamento, repetição e cancelamento.
 - Mantém a biblioteca de documentos isolada por organização.
