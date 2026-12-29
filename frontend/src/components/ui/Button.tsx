@@ -13,20 +13,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "border-cyan-300/30 bg-cyan-400/95 text-slate-950 shadow-glow hover:bg-cyan-300",
-  secondary:
-    "border-white/10 bg-white/10 text-slate-100 hover:bg-white/15",
-  ghost:
-    "border-transparent bg-transparent text-slate-300 hover:bg-white/10 hover:text-white",
-  danger:
-    "border-rose-300/30 bg-rose-500/90 text-white hover:bg-rose-400",
+  primary: "border-navy bg-navy text-white hover:bg-navy-hover",
+  secondary: "border-line-strong bg-surface text-ink hover:bg-subtle",
+  ghost: "border-transparent bg-transparent text-secondary hover:bg-subtle hover:text-ink",
+  danger: "border-danger bg-danger text-white hover:bg-[#912018]",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "min-h-9 px-3 text-sm",
+  sm: "min-h-11 px-3 text-sm",
   md: "min-h-11 px-4 text-sm",
-  icon: "h-10 w-10 justify-center p-0",
+  icon: "h-11 w-11 justify-center p-0",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -46,7 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       type={type}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-bold transition duration-200 disabled:cursor-not-allowed disabled:opacity-55",
+        "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-55",
         variantClasses[variant],
         sizeClasses[size],
         className,

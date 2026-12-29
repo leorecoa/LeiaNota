@@ -269,7 +269,7 @@ async function mockOrganizationApi(page: Page) {
 
 async function signIn(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Email").fill("owner@example.com");
+  await page.getByLabel("E-mail").fill("owner@example.com");
   await page.getByLabel("Senha").fill("super-secret");
   await page.getByRole("button", { name: "Entrar" }).click();
 }
@@ -305,12 +305,11 @@ test.beforeEach(async ({ page }) => {
 test("renders dashboard status and global tenant controls", async ({ page }) => {
   await signIn(page);
 
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-  await expect(page.getByText("healthy").first()).toBeVisible();
-  await expect(page.getByText("ready").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
+  await expect(page.getByText("Operacional").first()).toBeVisible();
   await expect(page.getByText("database available")).toBeVisible();
-  await expect(page.getByLabel("Organizacao atual")).toHaveValue("tenant-alpha");
-  await expect(page.getByText("owner - sessão ativa")).toBeVisible();
+  await expect(page.getByLabel("Organização atual")).toHaveValue("tenant-alpha");
+  await expect(page.getByText("owner · sessão ativa")).toBeVisible();
 });
 
 test("uploads a document with tenant and token headers", async ({ page }) => {
@@ -357,7 +356,7 @@ test("uploads a document with tenant and token headers", async ({ page }) => {
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Upload Ingestao/ }).click();
+  await page.getByRole("button", { name: /Enviar documento Notas e boletos/ }).click();
 
   await page.getByLabel("Selecionar arquivo").setInputFiles({
     name: "policy.pdf",
@@ -451,7 +450,7 @@ test("manages upload job history with filters, retry and cancel", async ({ page 
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Upload Ingestao/ }).click();
+  await page.getByRole("button", { name: /Enviar documento Notas e boletos/ }).click();
 
   await expect(
     page.getByRole("heading", { name: "Upload jobs", exact: true }),
@@ -579,9 +578,9 @@ test("manages documents with details, chunks, filters and delete", async ({ page
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Documents Library/ }).click();
+  await page.getByRole("button", { name: /Documentos Biblioteca/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Documents" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documentos" }).first()).toBeVisible();
   await expect(page.getByText("manual.pdf").first()).toBeVisible();
   await expect(page.getByText("application/pdf").first()).toBeVisible();
   await expect(page.getByText("Retention window is 180 days.")).toBeVisible();
@@ -646,7 +645,7 @@ test("runs semantic search with retrieval controls and diagnostics", async ({ pa
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Search Retrieval/ }).click();
+  await page.getByRole("button", { name: /Busca Por conteúdo/ }).click();
 
   await page.getByLabel("Consulta de busca semantica").fill("retention policy");
   await page.getByLabel("Quantidade de resultados").fill("7");
@@ -712,13 +711,13 @@ test("asks chat and renders grounded answer with source metadata", async ({ page
   });
 
   await signIn(page);
-  await page.getByRole("button", { name: /Chat RAG/ }).click();
+  await page.getByRole("button", { name: /Perguntas Com fontes/ }).click();
 
   await page.getByLabel("Quantidade de fontes").fill("4");
   await page.getByLabel("Score threshold do chat").fill("0.2");
   await page.getByLabel("Filtro de source do chat").fill("manual.pdf");
   await page.getByLabel("Pergunta para o chat").fill("What is the retention window?");
-  await page.getByRole("button", { name: "Enviar" }).click();
+  await page.getByRole("button", { name: "Enviar", exact: true }).click();
 
   await expect(page.getByText("What is the retention window?")).toBeVisible();
   await expect(page.getByText("The retention window is 180 days [1].")).toBeVisible();
@@ -737,9 +736,9 @@ test("asks chat and renders grounded answer with source metadata", async ({ page
 
 test("manages organization settings, invites and member roles", async ({ page }) => {
   await signIn(page);
-  await page.getByRole("button", { name: /Organization B2B admin/ }).click();
+  await page.getByRole("button", { name: /Organização Equipe e acesso/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Organization" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Organização" }).first()).toBeVisible();
   await expect(page.getByLabel("Nome da organizacao")).toHaveValue("Acme");
 
   await page.getByLabel("Nome da organizacao").fill("Acme Legal");

@@ -27,32 +27,32 @@ import { Upload } from "./pages/Upload";
 
 const pageCopy: Record<PageKey, { title: string; subtitle: string }> = {
   dashboard: {
-    title: "Dashboard",
-    subtitle: "Operacao local-first para documentos privados.",
+    title: "Visão geral",
+    subtitle: "Documentos e contas da sua organização.",
   },
   payables: {
     title: "Contas a pagar",
     subtitle: "Extração e conferência de notas e boletos.",
   },
   upload: {
-    title: "Upload",
-    subtitle: "Ingestao de TXT, Markdown, JSON, PDF e DOCX.",
+    title: "Enviar documento",
+    subtitle: "Notas, boletos e arquivos com texto extraível.",
   },
   documents: {
-    title: "Documents",
-    subtitle: "Gestao de documentos, metadados e chunks por tenant.",
+    title: "Documentos",
+    subtitle: "Documentos enviados pela sua organização.",
   },
   search: {
-    title: "Search",
-    subtitle: "Busca semantica com threshold, top K e filtros.",
+    title: "Busca",
+    subtitle: "Encontre trechos nos documentos da organização.",
   },
   chat: {
-    title: "Chat",
-    subtitle: "Respostas RAG com fontes recuperadas.",
+    title: "Perguntas",
+    subtitle: "Respostas com as fontes dos documentos.",
   },
   organization: {
-    title: "Organization",
-    subtitle: "Settings, membros, convites e RBAC por organizacao.",
+    title: "Organização",
+    subtitle: "Membros, convites e acesso da organização.",
   },
 };
 
@@ -363,10 +363,8 @@ function AuthenticatedApp() {
     return (
       <main className="grid min-h-screen place-items-center px-4 text-center">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-cyan-100">
-            LeiaNota
-          </p>
-          <p className="mt-3 text-sm text-slate-400">Validando sessao...</p>
+          <p className="text-lg font-bold text-ink">Leia<span className="text-accent">Nota</span></p>
+          <p className="mt-3 text-sm text-muted">Validando sessão...</p>
         </div>
       </main>
     );
