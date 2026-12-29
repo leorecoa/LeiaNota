@@ -5,7 +5,7 @@ from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.core.config import settings
+from app.core.config import normalize_database_url, settings
 
 config = context.config
 
@@ -16,7 +16,7 @@ target_metadata = None
 
 
 def get_database_url() -> str:
-    return str(settings.DATABASE_URL).replace("%", "%%")
+    return normalize_database_url(str(settings.DATABASE_URL)).replace("%", "%%")
 
 
 config.set_main_option("sqlalchemy.url", get_database_url())

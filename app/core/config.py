@@ -1,7 +1,25 @@
+import re
 from typing import Literal, Optional
 
 from pydantic import PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DATABASE_SCHEME_RE = re.compile(r"^postgres(?:ql)?(?:\+[a-z0-9_]+)?://", re.IGNORECASE)
+
+
+def normalize_database_url(value: str) -> str:
+    """Return the database URL with the asyncpg driver, always.
+
+    Providers hand out connection strings without a driver
+    (``postgresql://...``), which SQLAlchemy resolves to psycopg2 — not a
+    dependency of this project. The pasted value may also carry surrounding
+    whitespace, an upper-case scheme, or an explicit sync driver
+    (``postgresql+psycopg2://...``); all of those parse as a valid
+    ``PostgresDsn`` and would reach SQLAlchemy unchanged. Normalizing here,
+    in one place, keeps the API engine and the Alembic migrations on the
+    same asyncpg URL regardless of how the value was pasted.
+    """
+    return _DATABASE_SCHEME_RE.sub("postgresql+asyncpg://", value.strip(), count=1)
 
 
 class Settings(BaseSettings):
@@ -80,15 +98,9 @@ class Settings(BaseSettings):
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
-    def normalize_database_url(cls, v):
-        # Provedores (ex.: Supabase) entregam a connection string sem driver
-        # ("postgresql://..."), que o SQLAlchemy resolve para psycopg2. O
-        # projeto usa asyncpg na API e nas migrações, então o esquema é
-        # normalizado aqui, uma única vez, para os dois caminhos.
+    def validate_database_url(cls, v):
         if isinstance(v, str):
-            for prefix in ("postgresql://", "postgres://"):
-                if v.startswith(prefix):
-                    return "postgresql+asyncpg://" + v[len(prefix) :]
+            return normalize_database_url(v)
         return v
 
     @field_validator("TEMPERATURE")

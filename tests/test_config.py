@@ -1,3 +1,8 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -26,6 +31,50 @@ def test_database_url_without_driver_is_normalized_to_asyncpg(raw_url):
     settings = Settings(DATABASE_URL=raw_url)
 
     assert str(settings.DATABASE_URL).startswith("postgresql+asyncpg://")
+
+
+@pytest.mark.parametrize(
+    "raw_url",
+    [
+        # Pasted values that parse as a valid PostgresDsn but used to reach
+        # SQLAlchemy unchanged, resolving to the missing psycopg2 driver.
+        "Postgresql://user:pass@host.example:5432/postgres",
+        " postgresql://user:pass@host.example:5432/postgres ",
+        "postgresql+psycopg2://user:pass@host.example:5432/postgres",
+        "POSTGRES+PSYCOPG2://user:pass@host.example:5432/postgres",
+    ],
+)
+def test_database_url_pasted_variants_are_normalized_to_asyncpg(raw_url):
+    settings = Settings(DATABASE_URL=raw_url)
+
+    assert str(settings.DATABASE_URL).startswith("postgresql+asyncpg://")
+
+
+@pytest.mark.parametrize(
+    "raw_url",
+    [
+        "postgresql://user:pass@127.0.0.1:1/postgres",
+        " Postgresql+psycopg2://user:pass@127.0.0.1:1/postgres ",
+    ],
+)
+def test_alembic_env_uses_asyncpg_for_pasted_database_url(raw_url):
+    # Real migrations/env.py path, online mode: with nothing listening on
+    # port 1 the run must fail connecting through asyncpg, never importing
+    # psycopg2. This is the exact failure seen on the public deploy.
+    env = {**os.environ, "DATABASE_URL": raw_url}
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=Path(__file__).resolve().parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode != 0
+    assert "psycopg2" not in output
+    assert "ConnectionRefusedError" in output
 
 
 def test_database_url_with_asyncpg_driver_is_kept():
