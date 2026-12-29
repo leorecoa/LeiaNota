@@ -21,6 +21,7 @@ import { Documents } from "./pages/Documents";
 import { LoginPage } from "./pages/Login";
 import { OrganizationPage } from "./pages/Organization";
 import { Payables } from "./pages/Payables";
+import { PublicPage, publicPageFromPath } from "./pages/PublicPages";
 import { SearchPage } from "./pages/Search";
 import { Upload } from "./pages/Upload";
 
@@ -116,6 +117,14 @@ function selectTenant(user: AuthUser, preferredTenantId: string): string {
 }
 
 export default function App() {
+  const publicPage = publicPageFromPath(window.location.pathname);
+  if (publicPage) {
+    return <PublicPage page={publicPage} />;
+  }
+  return <AuthenticatedApp />;
+}
+
+function AuthenticatedApp() {
   const [currentPage, setCurrentPage] = useState<PageKey>("dashboard");
   const [tenantId, setTenantId] = useState(readStoredTenant);
   const [apiToken, setApiToken] = useState(readStoredToken);
