@@ -1,4 +1,5 @@
 import io
+import logging
 import re
 from pathlib import PurePath
 from urllib.parse import urlparse
@@ -7,10 +8,12 @@ from uuid import uuid4
 import boto3
 from anyio import to_thread
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from app.core.config import normalize_storage_endpoint, settings
 
+
+logger = logging.getLogger("rag_resover")
 
 SAFE_OBJECT_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -92,16 +95,35 @@ class StorageService:
             raise
         return True
 
+    @property
+    def _externally_managed_bucket(self) -> bool:
+        host = urlparse(self.endpoint_url).hostname or ""
+        return host.endswith(".supabase.co")
+
     def _sync_ensure_bucket(self):
+        if self._externally_managed_bucket:
+            # Supabase buckets are created in its dashboard, not through
+            # the S3 protocol: HeadBucket answers 404 for the existing
+            # bucket and CreateBucket answers 404 Not Found, which used
+            # to crash startup in a loop. Treat the bucket as externally
+            # managed, warn, and let a real upload prove access instead.
+            try:
+                self.client.head_bucket(Bucket=settings.STORAGE_BUCKET_NAME)
+            except (ClientError, BotoCoreError) as exc:
+                logger.warning(
+                    "Bucket %s gerenciado externamente (Supabase); "
+                    "verificacao inicial nao confirmou acesso (%s). "
+                    "Seguindo a inicializacao; o upload real prova o acesso.",
+                    settings.STORAGE_BUCKET_NAME,
+                    exc.__class__.__name__,
+                )
+            return
         if self._sync_bucket_exists():
             return
         params = {"Bucket": settings.STORAGE_BUCKET_NAME}
-        host = urlparse(self.endpoint_url).hostname or ""
-        if self.region != "us-east-1" and not host.endswith(".supabase.co"):
+        if self.region != "us-east-1":
             # AWS S3 requires the location constraint outside us-east-1;
-            # Supabase and MinIO do not, so it is only sent where it is
-            # required. The public bucket already exists, so this path is
-            # for local/fresh setups.
+            # local MinIO runs in us-east-1 and never reaches this.
             params["CreateBucketConfiguration"] = {
                 "LocationConstraint": self.region
             }

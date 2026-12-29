@@ -1,5 +1,6 @@
 import asyncio
 import io
+import logging
 import re
 
 import pytest
@@ -93,8 +94,9 @@ def test_storage_service_local_minio_endpoint_stays_path_less(monkeypatch):
 
 
 class _FakeS3Client:
-    def __init__(self, head_error_code=None):
+    def __init__(self, head_error_code=None, create_error_code=None):
         self.head_error_code = head_error_code
+        self.create_error_code = create_error_code
         self.created = []
         self.objects = {}
 
@@ -108,6 +110,11 @@ class _FakeS3Client:
 
     def create_bucket(self, **params):
         self.created.append(params)
+        if self.create_error_code:
+            raise ClientError(
+                {"Error": {"Code": self.create_error_code, "Message": "fake"}},
+                "CreateBucket",
+            )
         return {}
 
     def put_object(self, Bucket, Key, Body, ContentLength, ContentType):
@@ -131,17 +138,37 @@ def _service_with_fake_client(monkeypatch, fake):
     return service
 
 
-def test_ensure_bucket_exists_creates_missing_bucket_without_location_constraint(
-    monkeypatch,
-):
+def test_ensure_bucket_exists_creates_missing_local_bucket(monkeypatch):
+    # Local MinIO keeps auto-creation: head 404 means truly missing.
+    _configure(monkeypatch, "localhost:9000", secure=False, region="us-east-1")
     fake = _FakeS3Client(head_error_code="404")
-    service = _service_with_fake_client(monkeypatch, fake)
+    service = StorageService()
+    service.client = fake
 
     asyncio.run(service.ensure_bucket_exists())
 
-    # Supabase does not take an AWS location constraint; the bucket is
-    # created under the endpoint path as-is.
     assert fake.created == [{"Bucket": "documents"}]
+
+
+@pytest.mark.parametrize("head_error_code", ["404", "403", "500"])
+def test_ensure_bucket_supabase_managed_externally_never_crashes_startup(
+    monkeypatch, caplog, head_error_code
+):
+    # The public deploy loop: the documents bucket exists (created in
+    # the Supabase dashboard), HeadBucket answered 404, and the
+    # CreateBucket fallback answered 404 Not Found, crashing startup.
+    # Supabase buckets are externally managed: warn and continue, never
+    # attempt creation; a real upload proves access afterwards.
+    fake = _FakeS3Client(
+        head_error_code=head_error_code, create_error_code="404"
+    )
+    service = _service_with_fake_client(monkeypatch, fake)
+
+    with caplog.at_level(logging.WARNING, logger="rag_resover"):
+        asyncio.run(service.ensure_bucket_exists())
+
+    assert fake.created == []
+    assert "gerenciado externamente" in caplog.text
 
 
 def test_ensure_bucket_exists_keeps_existing_bucket(monkeypatch):
