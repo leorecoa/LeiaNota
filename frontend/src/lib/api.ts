@@ -73,7 +73,9 @@ function buildHeaders(
   }
 
   const apiToken = options?.apiToken?.trim();
-  if (apiToken) {
+  // "cookie-session" is only a UI marker: the JWT travels in the
+  // httpOnly cookie, never in a header built by the frontend.
+  if (apiToken && apiToken !== "cookie-session") {
     headers.set("Authorization", `Bearer ${apiToken}`);
   }
 
@@ -87,6 +89,7 @@ async function requestJson<T>(
 ): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    credentials: "include",
     headers: buildHeaders(options, init.headers),
   });
   const text = await response.text();
@@ -124,6 +127,13 @@ export function register(payload: RegisterRequest): Promise<AuthTokenResponse> {
     headers: {
       "Content-Type": "application/json",
     },
+  });
+}
+
+export async function logout(): Promise<void> {
+  await fetch(`${API_BASE_URL}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
   });
 }
 
@@ -495,6 +505,7 @@ export async function exportPayablesCsv(
   const query = `?status=${status || "approved"}`;
   const response = await fetch(`${API_BASE_URL}/payables/export.csv${query}`, {
     headers: buildHeaders(options),
+    credentials: "include",
   });
   if (!response.ok) {
     throw new ApiError("Não foi possível exportar o CSV.", response.status, null);

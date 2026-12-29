@@ -69,7 +69,7 @@ export function Topbar({
             </p>
             <p className="mt-1 truncate text-sm font-bold text-slate-100">{userLabel}</p>
             <p className="mt-0.5 text-xs text-slate-500">
-              {currentMembership?.role ?? "member"} - JWT ativo
+              {currentMembership?.role ?? "member"} - sessão ativa
             </p>
           </div>
           <label className="field-label">
@@ -105,7 +105,7 @@ export function Topbar({
         </div>
       </div>
       <p className="mt-3 truncate text-xs text-slate-600">
-        {API_BASE_URL} - token {apiToken ? "configurado" : "ausente"}
+        {API_BASE_URL} - sessão {apiToken ? "ativa" : "ausente"}
       </p>
     </header>
   );
