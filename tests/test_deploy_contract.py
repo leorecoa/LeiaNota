@@ -9,13 +9,15 @@ def test_dockerfile_builds_frontend_and_respects_provider_port():
     assert 'ENV VITE_API_BASE_URL=""' in text
     assert "COPY --from=frontend /frontend/dist ./frontend/dist" in text
     assert "${PORT:-8000}" in text
+    assert "python -m alembic upgrade head" in text
+    assert "exec python -m uvicorn" in text
 
 
 def test_render_blueprint_is_free_single_service_without_secrets():
     text = (ROOT / "render.yaml").read_text(encoding="utf-8")
     assert "plan: free" in text
     assert "healthCheckPath: /health" in text
-    assert "alembic upgrade head" in text
+    assert "dockerCommand" not in text
     assert "INGESTION_QUEUE_PROVIDER" in text
     assert "value: inline" in text
     assert "generateValue: true" in text
