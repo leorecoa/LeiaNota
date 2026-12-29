@@ -23,6 +23,7 @@ from app.api.schemas.payables import (
 from app.db.session import get_db_session
 from app.repositories.payables import PayableRecord, PayableRepository
 from app.services.audit import record_audit_event
+from app.services.billing import record_processed_document
 from app.services.parsing import DocumentParsingError, parse_file_to_documents
 from app.services.payable_extraction import CORE_FIELDS, extract_payable_fields
 from app.services.storage import storage_service
@@ -130,6 +131,9 @@ async def extract_payable(
             storage_path=storage_path,
             extraction=extraction,
             created_by=tenant.user_id,
+        )
+        await record_processed_document(
+            session=session, tenant_id=tenant.tenant_id
         )
         await record_audit_event(
             session=session,
