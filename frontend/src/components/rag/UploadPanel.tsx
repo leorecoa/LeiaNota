@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -33,7 +33,7 @@ const statusTone: Record<UploadJobStatus, "success" | "warning" | "danger" | "in
   canceled: "neutral",
 };
 
-const statusIcon: Record<UploadJobStatus, JSX.Element> = {
+const statusIcon: Record<UploadJobStatus, ReactElement> = {
   pending: <Clock3 className="h-5 w-5" aria-hidden="true" />,
   processing: <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />,
   completed: <CheckCircle2 className="h-5 w-5" aria-hidden="true" />,
