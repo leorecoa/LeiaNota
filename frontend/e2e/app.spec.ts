@@ -821,3 +821,21 @@ test("reviews an extracted payable and approves it", async ({ page }) => {
   await expect(page.getByText("Conta aprovada.")).toBeVisible();
   await expect(page.getByText("Aprovada").first()).toBeVisible();
 });
+
+test("public trust pages open without login", async ({ page }) => {
+  await page.goto("/termos");
+  await expect(
+    page.getByRole("heading", { name: "Termos de uso" }),
+  ).toBeVisible();
+  await expect(page.getByText(/conferência humana/)).toBeVisible();
+
+  await page.goto("/privacidade");
+  await expect(
+    page.getByRole("heading", { name: "Política de privacidade" }),
+  ).toBeVisible();
+  await expect(page.getByText(/LGPD/).first()).toBeVisible();
+
+  await page.goto("/suporte");
+  await expect(page.getByRole("heading", { name: "Suporte" })).toBeVisible();
+  await expect(page.getByText(/dias úteis/)).toBeVisible();
+});

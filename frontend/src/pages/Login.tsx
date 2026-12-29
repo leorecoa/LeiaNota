@@ -164,6 +164,11 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
             {isSubmitting ? "Autenticando..." : isRegister ? "Criar conta" : "Entrar"}
           </Button>
         </form>
+        <footer className="mt-6 flex flex-wrap justify-center gap-4 text-sm font-semibold text-cyan-100">
+          <a href="/termos" className="min-h-11 py-2">Termos de uso</a>
+          <a href="/privacidade" className="min-h-11 py-2">Privacidade</a>
+          <a href="/suporte" className="min-h-11 py-2">Suporte</a>
+        </footer>
       </section>
     </main>
   );

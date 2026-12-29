@@ -41,6 +41,7 @@ It combines FastAPI, PostgreSQL/pgvector, MinIO, Ollama/OpenAI providers, and a 
 - Docker Compose stack for local development
 - Alembic migrations for versioned database schema changes
 - React/Vite frontend with login, organization selection, demos, and manual usage
+- Public trust pages: `/termos`, `/privacidade` (LGPD) and `/suporte`, reachable without login
 
 ## Architecture
 
