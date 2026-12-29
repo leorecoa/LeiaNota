@@ -89,30 +89,64 @@ def test_database_url_with_asyncpg_driver_is_kept():
     ("raw_endpoint", "secure_setting", "expected_endpoint", "expected_secure"),
     [
         # Exact value pasted from the Supabase S3 panel on the public
-        # deploy: full URL with path, which the MinIO client rejects with
-        # "path in endpoint is not allowed".
+        # deploy. The /storage/v1/s3 path is part of the endpoint:
+        # dropping it made Supabase answer 404 Invalid Storage request
+        # and killed startup in ensure_bucket_exists.
         (
             "https://ref.storage.supabase.co/storage/v1/s3",
             False,
-            "ref.storage.supabase.co",
+            "https://ref.storage.supabase.co/storage/v1/s3",
             True,
         ),
         (
             "https://ref.storage.supabase.co/storage/v1/s3/",
             False,
-            "ref.storage.supabase.co",
+            "https://ref.storage.supabase.co/storage/v1/s3",
             True,
         ),
-        ("HTTPS://ref.storage.supabase.co/storage/v1/s3", False, "ref.storage.supabase.co", True),
-        (" https://ref.storage.supabase.co/storage/v1/s3 ", False, "ref.storage.supabase.co", True),
-        ("http://localhost:9000/", True, "localhost:9000", False),
-        ("https://storage.example.com:8443/s3", False, "storage.example.com:8443", True),
-        # No scheme: path/trailing slash still stripped, and the configured
-        # STORAGE_SECURE keeps deciding.
-        ("ref.storage.supabase.co/storage/v1/s3", True, "ref.storage.supabase.co", True),
-        ("localhost:9000/", False, "localhost:9000", False),
-        ("localhost:9000", False, "localhost:9000", False),
-        ("ref.storage.supabase.co", True, "ref.storage.supabase.co", True),
+        (
+            "HTTPS://ref.storage.supabase.co/storage/v1/s3",
+            False,
+            "https://ref.storage.supabase.co/storage/v1/s3",
+            True,
+        ),
+        (
+            " https://ref.storage.supabase.co/storage/v1/s3 ",
+            False,
+            "https://ref.storage.supabase.co/storage/v1/s3",
+            True,
+        ),
+        ("http://localhost:9000/", True, "http://localhost:9000", False),
+        (
+            "https://storage.example.com:8443/s3",
+            False,
+            "https://storage.example.com:8443/s3",
+            True,
+        ),
+        # No scheme: the path prefix is kept and the configured
+        # STORAGE_SECURE decides the scheme.
+        (
+            "ref.storage.supabase.co/storage/v1/s3",
+            True,
+            "https://ref.storage.supabase.co/storage/v1/s3",
+            True,
+        ),
+        (
+            "ref.storage.supabase.co/storage/v1/s3",
+            False,
+            "http://ref.storage.supabase.co/storage/v1/s3",
+            False,
+        ),
+        # Local MinIO without a path stays path-less.
+        ("localhost:9000/", False, "http://localhost:9000", False),
+        ("localhost:9000", False, "http://localhost:9000", False),
+        ("minio:9000", False, "http://minio:9000", False),
+        (
+            "ref.storage.supabase.co",
+            True,
+            "https://ref.storage.supabase.co",
+            True,
+        ),
     ],
 )
 def test_storage_endpoint_pasted_variants_are_normalized(
@@ -122,6 +156,13 @@ def test_storage_endpoint_pasted_variants_are_normalized(
 
     assert settings.STORAGE_ENDPOINT == expected_endpoint
     assert settings.STORAGE_SECURE is expected_secure
+
+
+def test_storage_region_defaults_to_local_and_accepts_supabase_region():
+    assert Settings().STORAGE_REGION == "us-east-1"
+    assert Settings(STORAGE_REGION=" sa-east-1 ").STORAGE_REGION == "sa-east-1"
+    with pytest.raises(ValidationError, match="STORAGE_REGION"):
+        Settings(STORAGE_REGION="  ")
 
 
 def test_storage_endpoint_without_host_is_rejected():
