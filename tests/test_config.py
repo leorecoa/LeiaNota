@@ -15,6 +15,27 @@ def test_cors_origins_are_split_and_trimmed():
     ]
 
 
+@pytest.mark.parametrize(
+    "raw_url",
+    [
+        "postgresql://user:pass@host.example:5432/postgres",
+        "postgres://user:pass@host.example:5432/postgres",
+    ],
+)
+def test_database_url_without_driver_is_normalized_to_asyncpg(raw_url):
+    settings = Settings(DATABASE_URL=raw_url)
+
+    assert str(settings.DATABASE_URL).startswith("postgresql+asyncpg://")
+
+
+def test_database_url_with_asyncpg_driver_is_kept():
+    settings = Settings(
+        DATABASE_URL="postgresql+asyncpg://user:pass@host.example:5432/postgres"
+    )
+
+    assert str(settings.DATABASE_URL).startswith("postgresql+asyncpg://")
+
+
 def test_chunk_overlap_must_be_smaller_than_chunk_size():
     with pytest.raises(ValidationError):
         Settings(CHUNK_SIZE=100, CHUNK_OVERLAP=100)

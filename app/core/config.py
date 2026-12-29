@@ -78,6 +78,19 @@ class Settings(BaseSettings):
     LANGCHAIN_TRACING_V2: bool = False
     LANGCHAIN_API_KEY: Optional[SecretStr] = None
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v):
+        # Provedores (ex.: Supabase) entregam a connection string sem driver
+        # ("postgresql://..."), que o SQLAlchemy resolve para psycopg2. O
+        # projeto usa asyncpg na API e nas migrações, então o esquema é
+        # normalizado aqui, uma única vez, para os dois caminhos.
+        if isinstance(v, str):
+            for prefix in ("postgresql://", "postgres://"):
+                if v.startswith(prefix):
+                    return "postgresql+asyncpg://" + v[len(prefix) :]
+        return v
+
     @field_validator("TEMPERATURE")
     @classmethod
     def validate_temperature(cls, v: float) -> float:
