@@ -1,5 +1,6 @@
 import re
 from typing import Literal, Optional
+from urllib.parse import urlparse
 
 from pydantic import PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,31 @@ def normalize_database_url(value: str) -> str:
     same asyncpg URL regardless of how the value was pasted.
     """
     return _DATABASE_SCHEME_RE.sub("postgresql+asyncpg://", value.strip(), count=1)
+
+
+def normalize_storage_endpoint(value: str) -> tuple[str, Optional[bool]]:
+    """Return ``(host[:port], secure)`` for a pasted storage endpoint.
+
+    The MinIO client accepts only ``host[:port]`` and raises
+    ``ValueError: path in endpoint is not allowed`` for anything else.
+    Providers hand out the S3 endpoint as a full URL with a path (Supabase:
+    ``https://<ref>.storage.supabase.co/storage/v1/s3``), and that is what
+    gets pasted into the deploy panel. Accept the pasted variants — scheme,
+    path, trailing slash, surrounding whitespace, upper-case scheme — and
+    extract the host. ``secure`` follows the scheme when one is present
+    (``https`` → True, ``http`` → False) and is ``None`` when the value
+    carries no scheme, so the configured ``STORAGE_SECURE`` still decides.
+    """
+    raw = value.strip()
+    parsed = urlparse(raw if "://" in raw else f"//{raw}")
+    host = parsed.hostname or ""
+    if ":" in host:  # IPv6 literal needs its brackets back
+        host = f"[{host}]"
+    if parsed.port:
+        host = f"{host}:{parsed.port}"
+    scheme = parsed.scheme.lower()
+    secure = {"https": True, "http": False}.get(scheme)
+    return host, secure
 
 
 class Settings(BaseSettings):
@@ -119,6 +145,12 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_rag_settings(self):
+        endpoint, secure = normalize_storage_endpoint(self.STORAGE_ENDPOINT)
+        if not endpoint:
+            raise ValueError("STORAGE_ENDPOINT must contain a host")
+        self.STORAGE_ENDPOINT = endpoint
+        if secure is not None:
+            self.STORAGE_SECURE = secure
         if self.CHUNK_SIZE <= 0:
             raise ValueError("CHUNK_SIZE must be greater than 0")
         if self.CHUNK_OVERLAP < 0:
