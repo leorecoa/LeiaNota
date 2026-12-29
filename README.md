@@ -23,6 +23,8 @@ Produção: https://leianota.onrender.com
 - Controla membros, convites, papéis e chaves de integração por organização.
 - Oferece páginas públicas de termos, privacidade e suporte, além de
   exportação dos dados da organização sem senhas nem chaves.
+- Organiza cada empresa em plano com limite de documentos por mês e de
+  usuários, começando em período de teste e contando o uso mensal.
 
 ## Identidade visual
 

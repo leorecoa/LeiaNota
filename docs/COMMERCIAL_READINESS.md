@@ -4,6 +4,17 @@ LeiaNota is currently a strong technical MVP. It is suitable for local demos,
 technical validation, and controlled pilots, but it should not be sold as a
 fully managed enterprise product without the production hardening below.
 
+## Billing Model (data layer)
+
+- Plans: Piloto R$ 149/month (founder price, not public), Essencial
+  R$ 199/month (300 documents, 3 users) and Profissional R$ 399/month
+  (1,000 documents, 10 users), seeded by migration `20261229_0011`.
+- Every organization starts on a 14-day Essencial trial; existing
+  organizations were backfilled into the same trial by the migration.
+- Monthly processed-document usage is counted per organization. Charging,
+  payment webhooks and limit enforcement are later steps; no organization
+  is charged by this data layer.
+
 ## Ready In Current MVP
 
 - Modular FastAPI backend with thin routes, services, repositories, and schemas.

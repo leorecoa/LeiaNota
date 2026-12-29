@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.schemas.auth import AuthUserResponse, OrganizationMembershipResponse
 from app.core.config import settings
 from app.repositories.identity import IdentityRepository, UserRecord
+from app.services.billing import start_trial_for_organization
 from app.services.security import create_access_token, hash_password, verify_password
 
 
@@ -49,6 +50,9 @@ async def register_user_with_organization(
             user_id=user.id,
             organization_id=organization.id,
             role="owner",
+        )
+        await start_trial_for_organization(
+            session=session, organization_id=organization.id
         )
     except IntegrityError as exc:
         await session.rollback()
