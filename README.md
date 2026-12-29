@@ -153,6 +153,12 @@ Full walkthrough: [docs/DEMO.md](docs/DEMO.md).
 | GET | `/documents/{document_id}` | Inspect one tenant-scoped document |
 | GET | `/documents/{document_id}/chunks` | Inspect paginated chunks for a document |
 | DELETE | `/documents/{document_id}` | Delete one tenant-scoped document and its chunks |
+| POST | `/payables/extract` | Extract an accounts-payable record from an invoice or boleto |
+| GET | `/payables` | List accounts payable for the current tenant, optionally by status |
+| PATCH | `/payables/{payable_id}` | Correct extracted fields before review |
+| POST | `/payables/{payable_id}/approve` | Approve a reviewed accounts-payable record |
+| POST | `/payables/{payable_id}/reject` | Reject an accounts-payable record |
+| GET | `/payables/export.csv` | Export accounts payable as CSV (approved by default) |
 | POST | `/search` | Semantic search over indexed chunks |
 | POST | `/chat` | RAG answer with sources |
 
