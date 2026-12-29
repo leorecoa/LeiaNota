@@ -40,6 +40,17 @@ function statusTone(value: string): "success" | "danger" | "neutral" | "warning"
   return "neutral";
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  owner: "Proprietário",
+  admin: "Administrador",
+  member: "Membro",
+  viewer: "Leitor",
+};
+
+function roleLabel(role?: string): string {
+  return role ? (ROLE_LABELS[role] ?? role) : "Membro";
+}
+
 export function Topbar({
   pageTitle,
   pageSubtitle,
@@ -78,7 +89,7 @@ export function Topbar({
             </p>
             <p className="mt-1 truncate text-sm font-semibold text-ink">{userLabel}</p>
             <p className="mt-0.5 text-xs text-muted">
-              {currentMembership?.role ?? "member"} · sessão ativa
+              {roleLabel(currentMembership?.role)} · sessão ativa
             </p>
           </div>
           <label className="field-label">
@@ -91,7 +102,7 @@ export function Topbar({
             >
               {authUser.organizations.map((membership) => (
                 <option key={membership.organization_id} value={membership.organization_id}>
-                  {membership.organization_id} - {membership.role}
+                  {membership.organization_id} · {roleLabel(membership.role)}
                 </option>
               ))}
             </select>
