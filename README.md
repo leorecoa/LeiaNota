@@ -42,6 +42,7 @@ It combines FastAPI, PostgreSQL/pgvector, MinIO, Ollama/OpenAI providers, and a 
 - Alembic migrations for versioned database schema changes
 - React/Vite frontend with login, organization selection, demos, and manual usage
 - Public trust pages: `/termos`, `/privacidade` (LGPD) and `/suporte`, reachable without login
+- Tenant data export (`GET /organizations/current/export.json`, owner/admin): organization, members, document metadata, payables and audit events as one JSON backup, without password or API key hashes
 
 ## Architecture
 

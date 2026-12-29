@@ -1,8 +1,9 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { Building2, MailPlus, RefreshCw, Save } from "lucide-react";
+import { Building2, Download, MailPlus, RefreshCw, Save } from "lucide-react";
 
 import {
   createOrganizationApiKey,
+  exportOrganizationData,
   getCurrentOrganization,
   inviteOrganizationMember,
   listOrganizationApiKeys,
@@ -185,6 +186,23 @@ export function OrganizationPage({ tenantId, apiToken }: OrganizationPageProps) 
     return <LoadingState label="Carregando organizacao" />;
   }
 
+  const handleExport = async () => {
+    try {
+      const blob = await exportOrganizationData({ tenantId, apiToken });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "leianota-export.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      setNotice("Dados da organização exportados.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Exportação falhou.",
+      );
+    }
+  };
+
   return (
     <div className="grid gap-6">
       {error ? <ErrorState title="Organization" message={error} /> : null}
@@ -248,6 +266,19 @@ export function OrganizationPage({ tenantId, apiToken }: OrganizationPageProps) 
           >
             Atualizar
           </Button>
+          <Button
+            className="mt-3 w-full"
+            variant="secondary"
+            onClick={handleExport}
+            disabled={!canManage || isSaving}
+            icon={<Download className="h-4 w-4" />}
+          >
+            Exportar dados da organização
+          </Button>
+          <p className="mt-2 text-xs text-slate-500">
+            Backup em JSON: organização, membros, documentos, contas a
+            pagar e auditoria. Sem senhas nem chaves.
+          </p>
         </GlassCard>
       </div>
 
