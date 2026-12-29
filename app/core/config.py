@@ -35,8 +35,11 @@ def normalize_storage_endpoint(
     ``404 Invalid Storage request``. Accept the pasted variants — scheme,
     path prefix, trailing slash, surrounding whitespace, upper-case
     scheme — and return a full endpoint URL for the S3 client, prefix
-    included. A local MinIO endpoint without a path (``localhost:9000``)
-    stays path-less. ``secure`` follows the scheme when one is present
+    included. A bare Supabase storage host pasted without the path
+    (``<ref>.storage.supabase.co``) gets ``/storage/v1/s3`` completed,
+    because that host serves nothing else. A local MinIO endpoint
+    without a path (``localhost:9000``) stays path-less. ``secure``
+    follows the scheme when one is present
     (``https`` → True, ``http`` → False); without a scheme the configured
     ``STORAGE_SECURE`` decides. Returns an empty endpoint when the value
     carries no host.
@@ -53,6 +56,10 @@ def normalize_storage_endpoint(
     scheme = parsed.scheme.lower()
     secure = {"https": True, "http": False}.get(scheme, secure_setting)
     path = parsed.path.rstrip("/")
+    if not path and (parsed.hostname or "").lower().endswith(
+        ".storage.supabase.co"
+    ):
+        path = "/storage/v1/s3"
     endpoint = f"{'https' if secure else 'http'}://{host}{path}"
     return endpoint, secure
 

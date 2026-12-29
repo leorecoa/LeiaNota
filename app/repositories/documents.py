@@ -122,13 +122,14 @@ class DocumentRepository:
                 WHERE
                     sd.tenant_id = :tenant_id
                     AND (
-                        :source IS NULL
-                        OR sd.file_name ILIKE '%' || :source || '%'
-                        OR sd.metadata ->> 'source' ILIKE '%' || :source || '%'
+                        CAST(:source AS text) IS NULL
+                        OR sd.file_name ILIKE '%' || CAST(:source AS text) || '%'
+                        OR sd.metadata ->> 'source'
+                            ILIKE '%' || CAST(:source AS text) || '%'
                     )
                     AND (
-                        :content_type IS NULL
-                        OR sd.content_type = :content_type
+                        CAST(:content_type AS text) IS NULL
+                        OR sd.content_type = CAST(:content_type AS text)
                     )
                 GROUP BY
                     sd.id,

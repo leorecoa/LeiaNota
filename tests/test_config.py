@@ -141,10 +141,24 @@ def test_database_url_with_asyncpg_driver_is_kept():
         ("localhost:9000/", False, "http://localhost:9000", False),
         ("localhost:9000", False, "http://localhost:9000", False),
         ("minio:9000", False, "http://minio:9000", False),
+        # Bare Supabase storage host: the S3 path is completed, because
+        # that host serves the protocol only under /storage/v1/s3.
         (
             "ref.storage.supabase.co",
             True,
+            "https://ref.storage.supabase.co/storage/v1/s3",
+            True,
+        ),
+        (
             "https://ref.storage.supabase.co",
+            False,
+            "https://ref.storage.supabase.co/storage/v1/s3",
+            True,
+        ),
+        (
+            "https://ref.storage.supabase.co/",
+            False,
+            "https://ref.storage.supabase.co/storage/v1/s3",
             True,
         ),
     ],
