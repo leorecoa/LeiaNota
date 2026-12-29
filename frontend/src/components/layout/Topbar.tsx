@@ -102,7 +102,7 @@ export function Topbar({
             >
               {authUser.organizations.map((membership) => (
                 <option key={membership.organization_id} value={membership.organization_id}>
-                  {membership.organization_id} · {roleLabel(membership.role)}
+                  {membership.organization_id}
                 </option>
               ))}
             </select>
