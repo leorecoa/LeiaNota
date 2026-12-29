@@ -20,6 +20,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Documents } from "./pages/Documents";
 import { LoginPage } from "./pages/Login";
 import { OrganizationPage } from "./pages/Organization";
+import { Payables } from "./pages/Payables";
 import { SearchPage } from "./pages/Search";
 import { Upload } from "./pages/Upload";
 
@@ -27,6 +28,10 @@ const pageCopy: Record<PageKey, { title: string; subtitle: string }> = {
   dashboard: {
     title: "Dashboard",
     subtitle: "Operacao local-first para documentos privados.",
+  },
+  payables: {
+    title: "Contas a pagar",
+    subtitle: "Extração e conferência de notas e boletos.",
   },
   upload: {
     title: "Upload",
@@ -318,6 +323,8 @@ export default function App() {
             onNavigate={setCurrentPage}
           />
         );
+      case "payables":
+        return <Payables {...requestOptions} />;
       case "upload":
         return (
           <Upload

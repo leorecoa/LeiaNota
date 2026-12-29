@@ -40,6 +40,7 @@ export function AppShell({
 }: AppShellProps) {
   const mobilePages: Array<{ key: PageKey; label: string }> = [
     { key: "dashboard", label: "Dashboard" },
+    { key: "payables", label: "Contas" },
     { key: "documents", label: "Documents" },
     { key: "upload", label: "Upload" },
     { key: "search", label: "Search" },

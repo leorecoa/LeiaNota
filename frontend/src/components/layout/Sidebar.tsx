@@ -3,6 +3,7 @@ import {
   FileStack,
   FileUp,
   MessageSquareText,
+  ReceiptText,
   Settings,
   Search,
   Sparkles,
@@ -11,7 +12,14 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 
-export type PageKey = "dashboard" | "documents" | "upload" | "search" | "chat" | "organization";
+export type PageKey =
+  | "dashboard"
+  | "payables"
+  | "documents"
+  | "upload"
+  | "search"
+  | "chat"
+  | "organization";
 
 interface NavItem {
   key: PageKey;
@@ -26,6 +34,12 @@ const navItems: NavItem[] = [
     label: "Dashboard",
     description: "Status",
     icon: BarChart3,
+  },
+  {
+    key: "payables",
+    label: "Contas a pagar",
+    description: "Conferência",
+    icon: ReceiptText,
   },
   {
     key: "upload",

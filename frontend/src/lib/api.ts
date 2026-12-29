@@ -16,6 +16,10 @@ import type {
   OrganizationInvitation,
   OrganizationInvitationsResponse,
   OrganizationMembersResponse,
+  PayableItem,
+  PayableListResponse,
+  PayableStatus,
+  PayableUpdateRequest,
   ReadyResponse,
   RegisterRequest,
   SearchRequest,
@@ -406,4 +410,77 @@ export function chatWithDocuments(
     },
     options,
   );
+}
+
+export function extractPayable(
+  file: File,
+  options?: ApiRequestOptions,
+): Promise<PayableItem> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return requestJson<PayableItem>(
+    "/payables/extract",
+    { method: "POST", body: formData },
+    options,
+  );
+}
+
+export function listPayables(
+  status: PayableStatus | "",
+  options?: ApiRequestOptions,
+): Promise<PayableListResponse> {
+  const query = status ? `?status=${status}` : "";
+  return requestJson<PayableListResponse>(`/payables${query}`, undefined, options);
+}
+
+export function updatePayable(
+  payableId: string,
+  payload: PayableUpdateRequest,
+  options?: ApiRequestOptions,
+): Promise<PayableItem> {
+  return requestJson<PayableItem>(
+    `/payables/${payableId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+      headers: { "Content-Type": "application/json" },
+    },
+    options,
+  );
+}
+
+export function approvePayable(
+  payableId: string,
+  options?: ApiRequestOptions,
+): Promise<PayableItem> {
+  return requestJson<PayableItem>(
+    `/payables/${payableId}/approve`,
+    { method: "POST" },
+    options,
+  );
+}
+
+export function rejectPayable(
+  payableId: string,
+  options?: ApiRequestOptions,
+): Promise<PayableItem> {
+  return requestJson<PayableItem>(
+    `/payables/${payableId}/reject`,
+    { method: "POST" },
+    options,
+  );
+}
+
+export async function exportPayablesCsv(
+  status: PayableStatus | "",
+  options?: ApiRequestOptions,
+): Promise<Blob> {
+  const query = `?status=${status || "approved"}`;
+  const response = await fetch(`${API_BASE_URL}/payables/export.csv${query}`, {
+    headers: buildHeaders(options),
+  });
+  if (!response.ok) {
+    throw new ApiError("Não foi possível exportar o CSV.", response.status, null);
+  }
+  return response.blob();
 }
