@@ -1,0 +1,68 @@
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Superfícies já migradas. A lista cresce a cada bloco da identidade e,
+# ao final, passa a cobrir todo o frontend.
+MIGRATED_PATHS = [
+    "frontend/index.html",
+    "frontend/tailwind.config.ts",
+    "frontend/src/index.css",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppShell.tsx",
+    "frontend/src/components/layout/Sidebar.tsx",
+    "frontend/src/components/layout/Topbar.tsx",
+    "frontend/src/components/contas-a-pagar/PayableReviewPanel.tsx",
+    "frontend/src/components/contas-a-pagar/PayableRow.tsx",
+    "frontend/src/components/contas-a-pagar/payablePresentation.ts",
+    "frontend/src/components/ui/Button.tsx",
+    "frontend/src/components/ui/EmptyState.tsx",
+    "frontend/src/components/ui/ErrorState.tsx",
+    "frontend/src/components/ui/GlassCard.tsx",
+    "frontend/src/components/ui/Input.tsx",
+    "frontend/src/components/ui/LoadingState.tsx",
+    "frontend/src/components/ui/StatusBadge.tsx",
+    "frontend/src/components/ui/Textarea.tsx",
+    "frontend/src/pages/Login.tsx",
+    "frontend/src/pages/Payables.tsx",
+    "frontend/src/pages/PublicPages.tsx",
+]
+
+FORBIDDEN_PATTERNS = [
+    "#020617",
+    "#07111f",
+    "backdrop-blur",
+    "shadow-glow",
+    "radial-gradient",
+    "linear-gradient",
+    "cyan-",
+    "violet-",
+    "Sparkles",
+    "Document intelligence",
+    "Private RAG workflow",
+    "Local-first",
+]
+
+
+def test_migrated_surfaces_do_not_return_to_previous_visual_identity() -> None:
+    violations: list[str] = []
+    for relative_path in MIGRATED_PATHS:
+        content = (ROOT / relative_path).read_text(encoding="utf-8")
+        for pattern in FORBIDDEN_PATTERNS:
+            if pattern in content:
+                violations.append(f"{relative_path}: {pattern}")
+
+    assert violations == []
+
+
+def test_visual_tokens_keep_approved_light_identity() -> None:
+    css = (ROOT / "frontend/src/index.css").read_text(encoding="utf-8")
+    tailwind = (ROOT / "frontend/tailwind.config.ts").read_text(encoding="utf-8")
+
+    for token in ["#f4f4f1", "#111827", "#16324f", "#0f766e"]:
+        assert token in css
+        assert token in tailwind
+
+    assert "color-scheme: light" in css
+    assert "font-variant-numeric: tabular-nums" in css

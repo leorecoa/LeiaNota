@@ -39,19 +39,19 @@ export function AppShell({
   onRefresh,
 }: AppShellProps) {
   const mobilePages: Array<{ key: PageKey; label: string }> = [
-    { key: "dashboard", label: "Dashboard" },
+    { key: "dashboard", label: "Visão geral" },
     { key: "payables", label: "Contas" },
-    { key: "documents", label: "Documents" },
-    { key: "upload", label: "Upload" },
-    { key: "search", label: "Search" },
-    { key: "chat", label: "Chat" },
-    { key: "organization", label: "Org" },
+    { key: "documents", label: "Documentos" },
+    { key: "upload", label: "Enviar" },
+    { key: "search", label: "Busca" },
+    { key: "chat", label: "Perguntas" },
+    { key: "organization", label: "Organização" },
   ];
 
   return (
     <div className="min-h-screen">
       <Sidebar currentPage={currentPage} onNavigate={onNavigate} />
-      <div className="min-h-screen lg:pl-72">
+      <div className="min-h-screen lg:pl-64">
         <Topbar
           pageTitle={pageTitle}
           pageSubtitle={pageSubtitle}
@@ -67,7 +67,7 @@ export function AppShell({
         />
 
         <nav
-          className="flex gap-2 overflow-x-auto border-b border-white/10 px-4 py-3 lg:hidden"
+          className="flex gap-2 overflow-x-auto border-b border-line bg-surface px-4 py-3 lg:hidden"
           aria-label="Principal"
         >
           {mobilePages.map((item) => (
@@ -76,10 +76,10 @@ export function AppShell({
               type="button"
               onClick={() => onNavigate(item.key)}
               className={cn(
-                "min-h-10 shrink-0 rounded-md border px-3 text-sm font-bold transition",
+                "min-h-11 shrink-0 rounded-md border px-3 text-sm font-semibold transition",
                 currentPage === item.key
-                  ? "border-cyan-300/25 bg-cyan-300/10 text-white"
-                  : "border-white/10 bg-white/[0.04] text-slate-400",
+                  ? "border-accent bg-selected text-ink"
+                  : "border-line bg-surface text-secondary",
               )}
             >
               {item.label}

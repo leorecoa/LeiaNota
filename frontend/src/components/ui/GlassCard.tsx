@@ -14,8 +14,8 @@ export function GlassCard({
   return (
     <div
       className={cn(
-        "glass-surface rounded-lg",
-        elevated && "shadow-glow",
+        "surface-card",
+        elevated && "shadow-card",
         className,
       )}
       {...props}
