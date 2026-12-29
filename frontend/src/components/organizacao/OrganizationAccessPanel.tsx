@@ -1,7 +1,7 @@
 import { Building2, Download, RefreshCw } from "lucide-react";
 
 import { Button } from "../ui/Button";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 
 interface OrganizationAccessPanelProps {
   canManage: boolean;
@@ -17,7 +17,7 @@ export function OrganizationAccessPanel({
   onExport,
 }: OrganizationAccessPanelProps) {
   return (
-    <GlassCard className="min-w-0 p-5 lg:p-6">
+    <SurfaceCard className="min-w-0 p-5 lg:p-6">
       <div className="flex items-center gap-3">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-line bg-navy-soft text-navy">
           <Building2 className="h-5 w-5" aria-hidden="true" />
@@ -51,6 +51,6 @@ export function OrganizationAccessPanel({
         Cópia em JSON: organização, membros, documentos, contas a pagar e
         auditoria. Sem senhas nem chaves.
       </p>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

@@ -2,7 +2,7 @@ import { FileText } from "lucide-react";
 
 import type { SearchResult } from "../../lib/types";
 import { compactId, formatScore, getMetadataLabel } from "../../lib/utils";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { StatusBadge } from "../ui/StatusBadge";
 
 interface SearchResultCardProps {
@@ -16,7 +16,7 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
   const contentType = getMetadataLabel(result.metadata, "content_type");
 
   return (
-    <GlassCard className="p-4 transition hover:border-line-strong hover:bg-subtle">
+    <SurfaceCard className="p-4 transition hover:border-line-strong hover:bg-subtle">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-line bg-navy-soft text-navy">
@@ -46,6 +46,6 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
           <StatusBadge label={`Parágrafo ${paragraph}`} tone="success" />
         ) : null}
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

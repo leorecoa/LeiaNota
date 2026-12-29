@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 
 import type { OrganizationApiKey } from "../../lib/types";
 import { Button } from "../ui/Button";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { StatusBadge } from "../ui/StatusBadge";
 import { roleLabel, roleOptions } from "./organizationPresentation";
@@ -39,7 +39,7 @@ export function ApiKeysPanel({
   );
 
   return (
-    <GlassCard className="min-w-0 p-5 lg:p-6">
+    <SurfaceCard className="min-w-0 p-5 lg:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Chaves de integração</h2>
@@ -128,6 +128,6 @@ export function ApiKeysPanel({
           </p>
         )}
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

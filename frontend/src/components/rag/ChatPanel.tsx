@@ -19,7 +19,7 @@ import {
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { LoadingState } from "../ui/LoadingState";
 import { StatusBadge } from "../ui/StatusBadge";
@@ -108,7 +108,7 @@ export function ChatPanel({
 
   return (
     <div className="grid min-h-[calc(100vh-170px)] gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <GlassCard className="grid min-h-[680px] grid-rows-[auto_1fr_auto] overflow-hidden" elevated>
+      <SurfaceCard className="grid min-h-[680px] grid-rows-[auto_1fr_auto] overflow-hidden" elevated>
         <div className="border-b border-line p-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
             <label className="field-label xl:w-28">
@@ -199,7 +199,7 @@ export function ChatPanel({
             </div>
           </div>
         </div>
-      </GlassCard>
+      </SurfaceCard>
 
       <SourcesPanel sources={sources} />
     </div>

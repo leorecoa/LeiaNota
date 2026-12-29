@@ -363,7 +363,7 @@ test("uploads a document with tenant and token headers", async ({ page }) => {
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4\n% e2e fixture\n"),
   });
-  await page.getByRole("button", { name: "Indexar documento" }).click();
+  await page.getByRole("button", { name: "Enviar documento", exact: true }).click();
 
   await expect(page.getByText("Envio concluído")).toBeVisible();
   await expect(page.getByText("policy.pdf").first()).toBeVisible();

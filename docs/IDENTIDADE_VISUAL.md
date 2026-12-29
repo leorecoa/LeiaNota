@@ -36,5 +36,5 @@ principal e verde-petróleo contido para seleção, foco e marca.
 - Ciano ou violeta como cor de identidade.
 - Ícones e textos genéricos de produto de inteligência artificial.
 
-O contrato em `tests/test_visual_identity_contract.py` protege as superfícies
-já migradas contra o retorno desses padrões.
+O contrato em `tests/test_visual_identity_contract.py` protege todo o
+frontend contra o retorno desses padrões.

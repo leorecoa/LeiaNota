@@ -161,7 +161,7 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
               <Input
                 value={organizationId}
                 onChange={(event) => setOrganizationId(event.target.value)}
-                placeholder="UUID quando necessário"
+                placeholder="Identificador, quando necessário"
                 aria-label="Organização opcional"
               />
             </label>
@@ -174,7 +174,7 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
           ) : null}
 
           <Button type="submit" disabled={isSubmitting} icon={isRegister ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}>
-            {isSubmitting ? "Autenticando..." : isRegister ? "Criar conta" : "Entrar"}
+            {isSubmitting ? "Aguarde..." : isRegister ? "Criar conta" : "Entrar"}
           </Button>
         </form>
         <footer className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm font-semibold text-navy">

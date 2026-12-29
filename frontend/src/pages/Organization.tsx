@@ -21,7 +21,7 @@ import type {
 } from "../lib/types";
 import { Button } from "../components/ui/Button";
 import { ErrorState } from "../components/ui/ErrorState";
-import { GlassCard } from "../components/ui/GlassCard";
+import { SurfaceCard } from "../components/ui/SurfaceCard";
 import { Input } from "../components/ui/Input";
 import { LoadingState } from "../components/ui/LoadingState";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -217,7 +217,7 @@ export function OrganizationPage({ tenantId, apiToken }: OrganizationPageProps) 
       ) : null}
 
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <GlassCard className="min-w-0 p-5 lg:p-6">
+        <SurfaceCard className="min-w-0 p-5 lg:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-ink">Organização</h2>
@@ -250,7 +250,7 @@ export function OrganizationPage({ tenantId, apiToken }: OrganizationPageProps) 
               Salvar
             </Button>
           </form>
-        </GlassCard>
+        </SurfaceCard>
 
         <OrganizationAccessPanel
           canManage={canManage}

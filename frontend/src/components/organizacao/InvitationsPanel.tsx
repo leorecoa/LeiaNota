@@ -1,5 +1,5 @@
 import type { OrganizationInvitation } from "../../lib/types";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { StatusBadge } from "../ui/StatusBadge";
 import {
   formatOrganizationDate,
@@ -13,7 +13,7 @@ export function InvitationsPanel({
   invitations: OrganizationInvitation[];
 }) {
   return (
-    <GlassCard className="min-w-0 p-5 lg:p-6">
+    <SurfaceCard className="min-w-0 p-5 lg:p-6">
       <h2 className="text-lg font-bold text-ink">Convites</h2>
       <div className="mt-4 grid gap-3">
         {invitations.length ? (
@@ -45,6 +45,6 @@ export function InvitationsPanel({
           </p>
         )}
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }

@@ -3,7 +3,7 @@ import { MailPlus } from "lucide-react";
 
 import type { OrganizationMember } from "../../lib/types";
 import { Button } from "../ui/Button";
-import { GlassCard } from "../ui/GlassCard";
+import { SurfaceCard } from "../ui/SurfaceCard";
 import { Input } from "../ui/Input";
 import { StatusBadge } from "../ui/StatusBadge";
 import {
@@ -42,7 +42,7 @@ export function MembersPanel({
   );
 
   return (
-    <GlassCard className="min-w-0 p-5 lg:p-6">
+    <SurfaceCard className="min-w-0 p-5 lg:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Membros</h2>
@@ -134,6 +134,6 @@ export function MembersPanel({
           </div>
         ))}
       </div>
-    </GlassCard>
+    </SurfaceCard>
   );
 }
