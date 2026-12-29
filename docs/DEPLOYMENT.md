@@ -31,8 +31,9 @@ npm run serve
 
 `render.yaml` defines one free Docker web service. The image builds the React
 frontend and FastAPI serves it on the same origin as the API, so the public
-link needs no separate frontend host and no cross-origin calls. The start
-command runs `alembic upgrade head` before Uvicorn.
+link needs no separate frontend host and no cross-origin calls. The image
+start command (`CMD` in the `Dockerfile`, no Blueprint `dockerCommand`
+override) runs `python -m alembic upgrade head` before Uvicorn.
 
 External services, created separately and never shared with another product:
 
