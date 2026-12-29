@@ -21,6 +21,9 @@ def test_render_blueprint_is_free_single_service_without_secrets():
     assert "INGESTION_QUEUE_PROVIDER" in text
     assert "value: inline" in text
     assert "generateValue: true" in text
+    # Supabase project region for S3 request signing.
+    assert "key: STORAGE_REGION" in text
+    assert "value: sa-east-1" in text
     for key in (
         "DATABASE_URL",
         "STORAGE_SECRET_KEY",

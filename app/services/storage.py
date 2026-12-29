@@ -1,11 +1,13 @@
 import io
 import re
 from pathlib import PurePath
+from urllib.parse import urlparse
 from uuid import uuid4
 
-import urllib3
+import boto3
 from anyio import to_thread
-from minio import Minio
+from botocore.config import Config
+from botocore.exceptions import ClientError
 
 from app.core.config import normalize_storage_endpoint, settings
 
@@ -31,21 +33,42 @@ def parse_storage_path(storage_path: str) -> tuple[str, str]:
 
 
 class StorageService:
+    """S3 client for local MinIO and Supabase Storage alike.
+
+    boto3 takes the full ``endpoint_url``, so a path prefix such as
+    Supabase's ``/storage/v1/s3`` is preserved and signed into every
+    request; the previous MinIO client accepted only ``host[:port]`` and
+    forced the path to be dropped, which Supabase answers with
+    ``404 Invalid Storage request``. Path-style addressing is required by
+    Supabase (buckets live under the project hostname, not in a
+    per-bucket subdomain) and works unchanged against local MinIO.
+    """
+
     def __init__(self):
         # Settings already normalizes the pasted endpoint; repeating it here
         # keeps the client safe if the setting is ever replaced at runtime.
-        endpoint, secure = normalize_storage_endpoint(settings.STORAGE_ENDPOINT)
-        self.client = Minio(
-            endpoint,
-            access_key=settings.STORAGE_ACCESS_KEY,
-            secret_key=settings.STORAGE_SECRET_KEY.get_secret_value(),
-            secure=settings.STORAGE_SECURE if secure is None else secure,
-            http_client=urllib3.PoolManager(
-                timeout=urllib3.Timeout(
-                    connect=settings.STORAGE_CONNECT_TIMEOUT_SECONDS,
-                    read=settings.STORAGE_READ_TIMEOUT_SECONDS,
-                ),
-                retries=urllib3.Retry(total=settings.STORAGE_MAX_RETRIES),
+        endpoint, _secure = normalize_storage_endpoint(
+            settings.STORAGE_ENDPOINT, settings.STORAGE_SECURE
+        )
+        self.endpoint_url = endpoint
+        self.region = settings.STORAGE_REGION.strip() or "us-east-1"
+        self.client = boto3.client(
+            "s3",
+            endpoint_url=endpoint,
+            aws_access_key_id=settings.STORAGE_ACCESS_KEY,
+            aws_secret_access_key=settings.STORAGE_SECRET_KEY.get_secret_value(),
+            region_name=self.region,
+            config=Config(
+                signature_version="s3v4",
+                s3={"addressing_style": "path"},
+                connect_timeout=settings.STORAGE_CONNECT_TIMEOUT_SECONDS,
+                read_timeout=settings.STORAGE_READ_TIMEOUT_SECONDS,
+                # botocore counts the first attempt; the setting counts
+                # retries after it, as the previous client did.
+                retries={
+                    "max_attempts": settings.STORAGE_MAX_RETRIES + 1,
+                    "mode": "standard",
+                },
             ),
         )
 
@@ -53,23 +76,47 @@ class StorageService:
         await to_thread.run_sync(self._sync_ensure_bucket)
 
     async def is_available(self) -> bool:
-        return await to_thread.run_sync(self.client.bucket_exists, settings.STORAGE_BUCKET_NAME)
+        return await to_thread.run_sync(self._sync_bucket_exists)
+
+    def _sync_bucket_exists(self) -> bool:
+        try:
+            self.client.head_bucket(Bucket=settings.STORAGE_BUCKET_NAME)
+        except ClientError as exc:
+            code = str(exc.response.get("Error", {}).get("Code", ""))
+            if code in {"404", "NoSuchBucket", "NotFound"}:
+                return False
+            if code in {"403", "AccessDenied"}:
+                # The bucket exists; the credentials just cannot head it.
+                # Trying to create it would fail louder than reporting it.
+                return True
+            raise
+        return True
 
     def _sync_ensure_bucket(self):
-        if not self.client.bucket_exists(settings.STORAGE_BUCKET_NAME):
-            self.client.make_bucket(settings.STORAGE_BUCKET_NAME)
+        if self._sync_bucket_exists():
+            return
+        params = {"Bucket": settings.STORAGE_BUCKET_NAME}
+        host = urlparse(self.endpoint_url).hostname or ""
+        if self.region != "us-east-1" and not host.endswith(".supabase.co"):
+            # AWS S3 requires the location constraint outside us-east-1;
+            # Supabase and MinIO do not, so it is only sent where it is
+            # required. The public bucket already exists, so this path is
+            # for local/fresh setups.
+            params["CreateBucketConfiguration"] = {
+                "LocationConstraint": self.region
+            }
+        self.client.create_bucket(**params)
 
     async def upload_file(self, file_name: str, file_data: bytes, content_type: str):
         object_name = build_safe_object_name(file_name)
 
         def _sync_upload():
-            data_stream = io.BytesIO(file_data)
             return self.client.put_object(
-                settings.STORAGE_BUCKET_NAME,
-                object_name,
-                data_stream,
-                length=len(file_data),
-                content_type=content_type,
+                Bucket=settings.STORAGE_BUCKET_NAME,
+                Key=object_name,
+                Body=io.BytesIO(file_data),
+                ContentLength=len(file_data),
+                ContentType=content_type,
             )
 
         await to_thread.run_sync(_sync_upload)
@@ -79,12 +126,12 @@ class StorageService:
         bucket, object_name = parse_storage_path(storage_path)
 
         def _sync_download():
-            response = self.client.get_object(bucket, object_name)
+            response = self.client.get_object(Bucket=bucket, Key=object_name)
+            body = response["Body"]
             try:
-                return response.read()
+                return body.read()
             finally:
-                response.close()
-                response.release_conn()
+                body.close()
 
         return await to_thread.run_sync(_sync_download)
 
