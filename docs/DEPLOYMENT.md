@@ -39,6 +39,10 @@ External services, created separately and never shared with another product:
 
 1. A dedicated Supabase project (Sao Paulo) for PostgreSQL/pgvector and a
    private Storage bucket named `documents` accessed through its S3 protocol.
+   The bucket is created in the Supabase dashboard and managed there: the
+   app never creates it through S3 (Supabase answers HeadBucket/CreateBucket
+   with 404), it only warns at startup and lets a real upload prove access.
+   Local MinIO buckets are still auto-created.
 2. A Cloudflare account with a Workers AI API token. Chat uses
    `@cf/meta/llama-3.1-8b-instruct-fast`; embeddings use `@cf/baai/bge-m3`
    (1024 dimensions, multilingual). The free allocation is 10,000 neurons
