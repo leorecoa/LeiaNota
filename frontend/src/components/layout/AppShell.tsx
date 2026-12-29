@@ -45,6 +45,7 @@ export function AppShell({
     { key: "upload", label: "Enviar" },
     { key: "search", label: "Busca" },
     { key: "chat", label: "Perguntas" },
+    { key: "plan", label: "Plano" },
     { key: "organization", label: "Organização" },
   ];
 

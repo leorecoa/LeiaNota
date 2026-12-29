@@ -7,6 +7,7 @@ import {
   Settings,
   FileCheck2,
   Search,
+  CreditCard,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -19,7 +20,8 @@ export type PageKey =
   | "upload"
   | "search"
   | "chat"
-  | "organization";
+  | "organization"
+  | "plan";
 
 interface NavItem {
   key: PageKey;
@@ -64,6 +66,12 @@ const navItems: NavItem[] = [
     label: "Perguntas",
     description: "Com fontes",
     icon: MessageSquareText,
+  },
+  {
+    key: "plan",
+    label: "Plano",
+    description: "Assinatura e uso",
+    icon: CreditCard,
   },
   {
     key: "organization",

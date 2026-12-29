@@ -1,4 +1,5 @@
 import type {
+  CurrentPlan,
   ApiRequestOptions,
   ChatRequest,
   ChatResponse,
@@ -156,6 +157,10 @@ export async function exportOrganizationData(
     );
   }
   return response.blob();
+}
+
+export function getCurrentPlan(options?: ApiRequestOptions): Promise<CurrentPlan> {
+  return requestJson<CurrentPlan>("/billing/current-plan", undefined, options);
 }
 
 export function getCurrentOrganization(options?: ApiRequestOptions): Promise<Organization> {

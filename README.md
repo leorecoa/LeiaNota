@@ -24,7 +24,8 @@ Produção: https://leianota.onrender.com
 - Oferece páginas públicas de termos, privacidade e suporte, além de
   exportação dos dados da organização sem senhas nem chaves.
 - Organiza cada empresa em plano com limite de documentos por mês e de
-  usuários, começando em período de teste e contando o uso mensal.
+  usuários, começando em período de teste e contando o uso mensal. A tela
+  de Plano mostra assinatura, estado e uso do mês, somente leitura.
 
 ## Identidade visual
 

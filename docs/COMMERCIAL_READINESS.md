@@ -14,6 +14,10 @@ fully managed enterprise product without the production hardening below.
 - Monthly processed-document usage is counted per organization. Charging,
   payment webhooks and limit enforcement are later steps; no organization
   is charged by this data layer.
+- The Plano screen (read-only) shows the current plan, subscription state
+  (trial, active, grace, blocked, canceled or no plan) and monthly usage
+  against document and user limits, served by `GET /billing/current-plan`
+  scoped to the authenticated organization.
 
 ## Ready In Current MVP
 

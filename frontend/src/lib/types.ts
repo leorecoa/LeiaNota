@@ -298,3 +298,29 @@ export interface PayableUpdateRequest {
   issue_date?: string | null;
   barcode?: string | null;
 }
+
+export type PlanStatus =
+  | "trial"
+  | "active"
+  | "grace"
+  | "blocked"
+  | "canceled"
+  | "sem_plano";
+
+export interface CurrentPlan {
+  status: PlanStatus;
+  plan: {
+    code: string;
+    name: string;
+    monthly_price_cents: number;
+    document_limit: number;
+    user_limit: number;
+  } | null;
+  trial_ends_at: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  price_locked_until: string | null;
+  period_month: string;
+  documents_processed: number;
+  active_users: number;
+}

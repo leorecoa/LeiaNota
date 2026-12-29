@@ -35,3 +35,4 @@ All notable changes to LeiaNota should be documented in this file.
 - Organization settings API/UI with member listing, pending invitations, and MVP role management.
 - Tenant-scoped API keys with hashed storage, one-time secret display, revocation, and RBAC for sensitive mutations.
 - Billing plans, organization subscriptions with a 14-day trial, and monthly document usage counting (no charging yet).
+- Read-only Plano screen with current plan, subscription state and monthly usage, served by an organization-scoped billing endpoint.
