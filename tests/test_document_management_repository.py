@@ -81,6 +81,14 @@ def test_list_documents_filters_by_tenant_and_metadata_filters():
     assert "sd.tenant_id = :tenant_id" in statement
     assert "dc.tenant_id = :tenant_id" in statement
     assert "sd.metadata ->> 'source'" in statement
+    # Nullable filters carry an explicit type: asyncpg prepares the
+    # statement server-side and cannot infer the type of a bare
+    # parameter compared only with IS NULL / concatenation, which made
+    # GET /documents fail with "could not determine data type".
+    assert "CAST(:source AS text) IS NULL" in statement
+    assert "CAST(:content_type AS text) IS NULL" in statement
+    assert ":source IS NULL" not in statement
+    assert ":content_type IS NULL" not in statement
     assert session.calls[0][1]["tenant_id"] == "tenant-a"
     assert session.calls[0][1]["source"] == "manual"
     assert session.calls[0][1]["content_type"] == "application/pdf"
