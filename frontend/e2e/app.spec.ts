@@ -745,3 +745,79 @@ test("manages organization settings, invites and member roles", async ({ page })
   await page.getByRole("button", { name: "Revogar" }).first().click();
   await expect(page.getByText("API key revogada: Search Worker.")).toBeVisible();
 });
+
+test("reviews an extracted payable and approves it", async ({ page }) => {
+  const payable = {
+    id: "payable-1",
+    tenant_id: "tenant-alpha",
+    source_document_id: null,
+    file_name: "nota.txt",
+    content_type: "text/plain",
+    supplier_name: "Papelaria Horizonte LTDA",
+    supplier_document: "12.345.678/0001-90",
+    document_number: "000.123.456",
+    amount: "1234.56",
+    due_date: "2027-01-15",
+    issue_date: null,
+    barcode: null,
+    status: "pending_review",
+    extraction: { confidence: {}, missing_fields: [] },
+    missing_fields: [],
+    reviewed_by: null,
+    reviewed_at: null,
+    created_at: "2026-12-28T23:00:00",
+    updated_at: "2026-12-28T23:00:00",
+  };
+  let records: Array<typeof payable> = [];
+
+  await page.route("**/payables**", async (route) => {
+    expectTenantHeaders(route.request());
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ payables: records, count: records.length }),
+    });
+  });
+  await page.route("**/payables/extract", async (route) => {
+    expectTenantHeaders(route.request());
+    records = [payable];
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify(payable),
+    });
+  });
+  await page.route("**/payables/payable-1/approve", async (route) => {
+    expectTenantHeaders(route.request());
+    records = [{ ...payable, status: "approved" }];
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(records[0]),
+    });
+  });
+  await signIn(page);
+  await page.getByRole("button", { name: /Contas a pagar Conferência/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Contas a pagar" }).first(),
+  ).toBeVisible();
+  await expect(page.getByText("Nenhuma conta aqui")).toBeVisible();
+
+  await page.getByLabel("Arquivo da nota ou boleto").setInputFiles({
+    name: "nota.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("nota ficticia"),
+  });
+  await page.getByRole("button", { name: "Extrair conta" }).click();
+
+  await expect(page.getByText("Conta extraída.")).toBeVisible();
+  await expect(page.getByLabel("Fornecedor", { exact: true })).toHaveValue(
+    "Papelaria Horizonte LTDA",
+  );
+  await expect(page.getByLabel("Valor (R$)")).toHaveValue("1234,56");
+  await expect(page.getByLabel("Vencimento")).toHaveValue("2027-01-15");
+
+  await page.getByRole("button", { name: "Aprovar" }).click();
+  await expect(page.getByText("Conta aprovada.")).toBeVisible();
+  await expect(page.getByText("Aprovada").first()).toBeVisible();
+});

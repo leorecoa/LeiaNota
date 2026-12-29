@@ -259,3 +259,42 @@ export interface ActivityItem {
   detail: string;
   tone: "cyan" | "emerald" | "violet";
 }
+
+export type PayableStatus = "pending_review" | "approved" | "rejected";
+
+export interface PayableItem {
+  id: string;
+  tenant_id: string;
+  source_document_id: string | null;
+  file_name: string;
+  content_type: string;
+  supplier_name: string | null;
+  supplier_document: string | null;
+  document_number: string | null;
+  amount: string | null;
+  due_date: string | null;
+  issue_date: string | null;
+  barcode: string | null;
+  status: PayableStatus;
+  extraction: Metadata;
+  missing_fields: string[];
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PayableListResponse {
+  payables: PayableItem[];
+  count: number;
+}
+
+export interface PayableUpdateRequest {
+  supplier_name?: string | null;
+  supplier_document?: string | null;
+  document_number?: string | null;
+  amount?: string | null;
+  due_date?: string | null;
+  issue_date?: string | null;
+  barcode?: string | null;
+}
