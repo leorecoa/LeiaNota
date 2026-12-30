@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd frontend && npm ci",
+  "buildCommand": "cd frontend && npm run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/health", "destination": "/api/preview-unavailable" },
+    { "source": "/ready", "destination": "/api/preview-unavailable" },
+    { "source": "/auth/:path*", "destination": "/api/preview-unavailable" },
+    { "source": "/organizations/:path*", "destination": "/api/preview-unavailable" },
+    { "source": "/billing/:path*", "destination": "/api/preview-unavailable" },
+    { "source": "/payables/:path*", "destination": "/api/preview-unavailable" },
+    { "source": "/documents/:path*", "destination": "/api/preview-unavailable" },
+    { "source": "/documents", "destination": "/api/preview-unavailable" },
+    { "source": "/uploads/:path*", "destination": "/api/preview-unavailable" },
+    { "source": "/uploads", "destination": "/api/preview-unavailable" },
+    { "source": "/upload", "destination": "/api/preview-unavailable" },
+    { "source": "/search", "destination": "/api/preview-unavailable" },
+    { "source": "/chat", "destination": "/api/preview-unavailable" },
+    { "source": "/payables", "destination": "/api/preview-unavailable" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

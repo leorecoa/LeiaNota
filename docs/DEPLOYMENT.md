@@ -137,3 +137,14 @@ For tests or a no-Redis local shell, set `INGESTION_QUEUE_PROVIDER=inline`.
 ## Provider Choice
 
 Ollama is useful for local demos and private offline workflows. Hosted OpenAI models are usually easier to scale commercially because they remove local GPU/model operations, but they require cost controls and key management.
+
+## Vercel Preview (visual only)
+
+The Vercel project exists only to preview the interface. `vercel.json`
+builds `frontend/` and serves `frontend/dist` with an SPA fallback, so
+the login and public pages render. Every same-origin API path the
+frontend calls (`/auth`, `/payables`, `/documents`, and the rest) is
+rewritten to `api/preview-unavailable.js`, which answers `503` with a
+message pointing to the real system. The preview never proxies to the
+Render production API, so an unmerged interface can never read or write
+real customer data. Production remains the single Render service above.
