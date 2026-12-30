@@ -11,6 +11,27 @@ de uma pessoa.
 
 Produção: https://leianota.onrender.com
 
+## Para quem
+
+Empresas médias e escritórios de contabilidade que recebem notas e boletos
+todos os dias e hoje conferem valor, vencimento e fornecedor na mão, um por
+um. O LeiaNota lê o documento, apresenta os campos para conferência e só
+deixa a conta seguir depois da aprovação de uma pessoa — a automação acelera,
+quem decide continua sendo a equipe.
+
+## Preço e piloto
+
+- **Piloto pago:** R$ 149/mês por empresa, preço travado por 12 meses para
+  quem entra no piloto.
+- **Essencial:** R$ 199/mês — 300 documentos/mês, 3 usuários.
+- **Profissional:** R$ 399/mês — 1.000 documentos/mês, 10 usuários.
+- Toda empresa nova começa com 14 dias de período de teste.
+
+Estado atual, sem maquiagem: sistema em produção, preço e piloto definidos e
+cobrança via Asaas provada em ambiente de testes (sandbox). Ainda não há
+cliente pagante e nenhuma cobrança real foi feita; a ativação da cobrança
+depende da homologação completa.
+
 ## O que o sistema faz
 
 - Extrai fornecedor, documento, valor, vencimento e linha digitável de notas e
@@ -28,9 +49,9 @@ Produção: https://leianota.onrender.com
   exportação dos dados da organização sem senhas nem chaves.
 - Organiza cada empresa em plano com limite de documentos por mês e de
   usuários, começando em período de teste e contando o uso mensal. A tela
-  de Plano mostra assinatura, estado e uso do mês, somente leitura. A
-  cobrança usa o Asaas em ambiente de testes primeiro, sem cobrar
-  ninguém até a homologação.
+  de Plano mostra assinatura, estado e uso do mês, somente leitura. O
+  cliente de cobrança Asaas já foi provado em ambiente de testes
+  (sandbox), sem criar cobrança; ninguém é cobrado até a homologação.
 
 ## Identidade visual
 
