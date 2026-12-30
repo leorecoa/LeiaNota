@@ -28,7 +28,9 @@ Produção: https://leianota.onrender.com
   exportação dos dados da organização sem senhas nem chaves.
 - Organiza cada empresa em plano com limite de documentos por mês e de
   usuários, começando em período de teste e contando o uso mensal. A tela
-  de Plano mostra assinatura, estado e uso do mês, somente leitura.
+  de Plano mostra assinatura, estado e uso do mês, somente leitura. A
+  cobrança usa o Asaas em ambiente de testes primeiro, sem cobrar
+  ninguém até a homologação.
 
 ## Identidade visual
 

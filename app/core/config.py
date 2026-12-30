@@ -136,6 +136,14 @@ class Settings(BaseSettings):
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
 
+    # Billing provider (Asaas). Empty key keeps billing off; the
+    # environment defaults to sandbox and production is only reached
+    # when ASAAS_ENV=production is set explicitly. An unknown value is
+    # reported by the billing client, never a silent production fallback.
+    ASAAS_API_KEY: SecretStr = SecretStr("")
+    ASAAS_ENV: str = "sandbox"
+    ASAAS_TIMEOUT_SECONDS: float = 15.0
+
     COHERE_API_KEY: Optional[SecretStr] = None
     COHERE_RERANK_MODEL: str = "rerank-v4.0-pro"
 

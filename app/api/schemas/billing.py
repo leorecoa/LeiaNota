@@ -21,3 +21,11 @@ class CurrentPlanResponse(BaseModel):
     period_month: date
     documents_processed: int
     active_users: int
+
+
+class ProviderStatusResponse(BaseModel):
+    provider: str
+    configured: bool
+    environment: str | None
+    authenticated: bool
+    detail: str

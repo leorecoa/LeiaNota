@@ -18,6 +18,14 @@ fully managed enterprise product without the production hardening below.
   (trial, active, grace, blocked, canceled or no plan) and monthly usage
   against document and user limits, served by `GET /billing/current-plan`
   scoped to the authenticated organization.
+- Asaas billing client (sandbox first): customer, subscription and
+  payment operations with external-reference idempotency, timeout and
+  provider errors that never expose the API key. Without
+  `ASAAS_API_KEY` billing stays off with a clear error; production is
+  only reached with `ASAAS_ENV=production` set explicitly.
+  `GET /billing/provider-status` (authenticated) proves the key is
+  accepted with a read-only lookup and creates no charge. Webhook,
+  trial enforcement and the subscribe flow are later steps.
 
 ## Ready In Current MVP
 
