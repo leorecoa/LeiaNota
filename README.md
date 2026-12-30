@@ -11,6 +11,31 @@ de uma pessoa.
 
 Produção: https://leianota.onrender.com
 
+## Telas
+
+Capturas reais do sistema, com dados fictícios de demonstração.
+
+![Contas a pagar: lista de contas e painel de conferência dos campos extraídos](docs/assets/contas-a-pagar-desktop.png)
+
+*Contas a pagar — a conta entra, os campos são extraídos e a equipe confere
+antes de aprovar.*
+
+![Visão geral da organização](docs/assets/visao-geral-desktop.png)
+
+*Visão geral — estado da operação e área de trabalho da organização.*
+
+<p>
+  <img src="docs/assets/login-desktop.png" alt="Tela de entrada do LeiaNota" width="640">
+</p>
+
+*Entrada — acesso da equipe à conferência da organização.*
+
+<p>
+  <img src="docs/assets/contas-a-pagar-mobile.png" alt="Contas a pagar no celular" width="320">
+</p>
+
+*No celular — a mesma conferência, em tela estreita.*
+
 ## Para quem
 
 Empresas médias e escritórios de contabilidade que recebem notas e boletos
