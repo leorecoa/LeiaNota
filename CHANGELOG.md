@@ -4,6 +4,7 @@ All notable changes to LeiaNota should be documented in this file.
 
 ## Unreleased
 
+- README showcase now includes real product screenshots (payables conference, overview, login and mobile) with fictional demo data.
 - Vercel preview now builds and renders the frontend with an SPA fallback; API paths answer a clear 503 instead of proxying to production, so previews never touch real data.
 - Modular FastAPI backend with health, readiness, upload, search, and chat endpoints.
 - PostgreSQL/pgvector persistence for source documents and chunks.
