@@ -50,3 +50,7 @@ services:
         sync: false
       - key: CLOUDFLARE_API_TOKEN
         sync: false
+      - key: ASAAS_API_KEY
+        sync: false
+      - key: ASAAS_ENV
+        value: sandbox

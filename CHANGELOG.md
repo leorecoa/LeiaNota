@@ -36,4 +36,5 @@ All notable changes to LeiaNota should be documented in this file.
 - Tenant-scoped API keys with hashed storage, one-time secret display, revocation, and RBAC for sensitive mutations.
 - Billing plans, organization subscriptions with a 14-day trial, and monthly document usage counting (no charging yet).
 - Read-only Plano screen with current plan, subscription state and monthly usage, served by an organization-scoped billing endpoint.
+- Asaas billing client in sandbox mode: customer/subscription/payment operations with external-reference idempotency, clear off state without a key, production only when explicitly configured, and a read-only provider-status endpoint that never exposes the key. No charge is created yet.
 - Duplicate payable protection: re-uploading the same supplier, document number and amount in the same organization is refused with a clear warning instead of creating a second account; rejected accounts can be re-uploaded.
