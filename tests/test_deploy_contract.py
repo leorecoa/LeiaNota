@@ -37,3 +37,38 @@ def test_render_blueprint_is_free_single_service_without_secrets():
 def test_frontend_defaults_to_same_origin():
     text = (ROOT / "frontend/src/lib/api.ts").read_text(encoding="utf-8")
     assert 'import.meta.env.VITE_API_BASE_URL ?? ""' in text
+
+
+def test_vercel_preview_builds_frontend_without_production_api():
+    import json
+
+    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert config["buildCommand"] == "cd frontend && npm run build"
+    assert config["outputDirectory"] == "frontend/dist"
+    rewrites = config["rewrites"]
+    # Every same-origin API prefix the frontend calls is answered by the
+    # preview stub, never proxied to the production API.
+    for prefix in (
+        "/health",
+        "/ready",
+        "/auth/",
+        "/organizations/",
+        "/billing/",
+        "/payables",
+        "/documents",
+        "/uploads",
+        "/upload",
+        "/search",
+        "/chat",
+    ):
+        assert any(
+            rule["source"].startswith(prefix)
+            and rule["destination"] == "/api/preview-unavailable"
+            for rule in rewrites
+        ), prefix
+    assert all("onrender.com" not in rule["destination"] for rule in rewrites)
+    # SPA fallback last, so public pages and login render instead of JSON.
+    assert rewrites[-1] == {"source": "/(.*)", "destination": "/index.html"}
+    stub = (ROOT / "api/preview-unavailable.js").read_text(encoding="utf-8")
+    assert "503" in stub
+    assert "leianota.onrender.com" in stub
